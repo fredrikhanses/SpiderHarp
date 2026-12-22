@@ -105,8 +105,7 @@ const play = {
   },
   row() {
     const g = S.game;
-    if (!g.stock.length) return set({ msg: 'noRows' });
-    if (!E.canDealRow(g)) return set({ msg: 'fillEmpty' });
+    if (!E.canDealRow(g)) return set({ msg: 'noRows' });
     go(E.dealRow(g), 'row');
   },
   cancel() { if (S.sel || S.hint) set({ sel: null, hint: null, msg: '' }); },

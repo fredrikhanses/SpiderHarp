@@ -1,6 +1,6 @@
 {
-  "name": "SpiderHarp",
-  "short_name": "SpiderHarp",
+  "name": "Spider Harp",
+  "short_name": "Spider Harp",
   "description": "Spider solitaire for tablets, with levels, bonuses, hints and a daily deal.",
   "start_url": "./",
   "scope": "./",

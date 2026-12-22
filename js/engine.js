@@ -109,7 +109,8 @@ export function move(g0, from, i, to) {
   return g;
 }
 
-export const canDealRow = (g) => g.stock.length > 0 && g.cols.every((col) => col.length);
+// A row can be dealt at any time, even onto empty columns.
+export const canDealRow = (g) => g.stock.length > 0;
 
 export function dealRow(g0) {
   const g = copy(g0);

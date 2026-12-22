@@ -2,7 +2,7 @@
 // Entries are plain text, lists, or functions that fill in numbers and names.
 
 const en = {
-  name: 'SpiderHarp', manifest: 'manifest.webmanifest',
+  name: 'Spider Harp', manifest: 'manifest.webmanifest',
   locale: 'en-US', dateLocale: 'en-GB',
   // cards
   suits: { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' },
@@ -38,7 +38,7 @@ const en = {
     sequence: 'Only cards of one suit in order move together.', rank: 'That card needs to go on one rank higher.',
     noMove: 'No good move found, so no hint was used. Try Undo or a new deal.', noHints: 'No hints left. Every second run you complete earns one.',
     noUndo: 'Nothing to undo.', undone: 'Move undone. Undo costs 5 points.',
-    noRows: 'No rows left to deal.', fillEmpty: 'Fill the empty column before you deal.',
+    noRows: 'No rows left to deal.',
   },
   bonus: { turned: 'Card turned', empty: 'Empty column', run: 'Run complete', clean: 'Clean run', pair: 'Quick pair', hint: 'Hint' },
   // end of a deal
@@ -107,7 +107,7 @@ const sv = {
     sequence: 'Bara kort i samma färg och i ordning kan flyttas tillsammans.', rank: 'Kortet måste läggas på ett kort som är ett steg högre.',
     noMove: 'Inget bra drag hittades, så inget tips användes. Ångra eller börja en ny giv.', noHints: 'Du har inga tips kvar. Du får ett för varannan svit du gör klar.',
     noUndo: 'Det finns inget att ångra.', undone: 'Draget är ångrat. Det kostar 5 poäng.',
-    noRows: 'Det finns inga rader kvar att dela ut.', fillEmpty: 'Fyll den tomma kolumnen innan du delar ut.',
+    noRows: 'Det finns inga rader kvar att dela ut.',
   },
   bonus: { turned: 'Vänt kort', empty: 'Tom kolumn', run: 'Klar svit', clean: 'Ren svit', pair: 'Snabbt par', hint: 'Tips' },
   askTitle: 'Avsluta given?', askText: (n) => `Du behåller de <b>${n} poäng</b> du har fått. Multiplikatorn för färger och vinstbonusarna räknas bara om du vinner.`,

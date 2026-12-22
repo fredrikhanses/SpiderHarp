@@ -79,10 +79,14 @@ test('hints have no upper limit', () => {
   eq(E.move(g, 1, 0, 0).hints, 10);
   eq(P.finish({ ...P.newPlayer(), level: 14, xp: 9099 }, won({ hints: 40 }), { suits: 1 }, false).player.bank, 42);
 });
-test('rows are dealt only when no column is empty', () => {
+test('rows can be dealt onto empty columns until the stock runs out', () => {
   const g = E.deal(3, 2);
   eq(E.dealRow(g).stock.length, 40);
-  eq(E.canDealRow({ ...g, cols: [[], ...g.cols.slice(1)] }), false);
+  const gap = game([[], [S(9)]], { stock: [H(5), ...Array(9).fill(S(3, 2))] });
+  const after = E.dealRow(gap);
+  eq([after.cols[0], after.down[0], E.head(after, 0), after.stock.length], [[H(5)], 0, 0, 0]);
+  eq([E.canDealRow(gap), E.canDealRow(after)], [true, false]);
+  eq(E.findHint(game([[], [S(9)]], { stock: gap.stock })) !== null, true, 'a hint with an empty column');
 });
 test('hints are always playable and playing them always ends', () => {
   for (let seed = 1; seed <= 150; seed++) {

@@ -1,4 +1,4 @@
-# SpiderHarp
+# Spider Harp
 
 Spider solitaire for tablets, in landscape and portrait.
 

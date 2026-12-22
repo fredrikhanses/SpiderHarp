@@ -1,11 +1,11 @@
-// Keeps SpiderHarp playable offline. The network wins when it is there, so
+// Keeps Spider Harp playable offline. The network wins when it is there, so
 // updates show up on the next visit without changing anything in this file.
-const CACHE = 'spiderharp-v4';
+const CACHE = 'spiderharp-v5';
 const FILES = ['./', 'css/style.css', 'js/app.js', 'js/art.js', 'js/backs.js', 'js/engine.js', 'js/i18n.js', 'js/progress.js', 'js/table.js',
   'fonts/besley-latin.woff2', 'fonts/libre-franklin-latin.woff2', 'manifest.webmanifest', 'manifest.sv.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   // Other pages on this domain have caches too, so only touch our own.
@@ -18,7 +18,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const fresh = await fetch(e.request);
+      // Ask the server whether files changed instead of trusting the browser's own cache.
+      const fresh = await fetch(e.request, { cache: 'no-cache' });
       if (fresh.ok) e.waitUntil(cache.put(e.request, fresh.clone()));
       return fresh;
     } catch (err) {
