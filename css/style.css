@@ -30,7 +30,7 @@ h1 { font-size: 32px; }
 .btn.red { background: var(--red); color: #FFF; }
 .btn.small { height: 48px; padding: 0 20px; font-size: 16px; }
 .square { width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
-.coin { flex-shrink: 0; min-width: 48px; height: 48px; border-radius: 24px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: center; font: 800 20px/1 Besley, serif; }
+.coin { flex-shrink: 0; min-width: 48px; height: 48px; padding: 0 6px; border-radius: 24px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: center; font: 800 20px/1 Besley, serif; }
 .bar { border-radius: 5px; background: var(--rail); overflow: hidden; }
 .bar > i { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
 .backdrop { background-color: var(--back); background-image: var(--back-art); background-position: center; background-size: cover; }

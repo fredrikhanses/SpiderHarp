@@ -1,5 +1,5 @@
 // Levels, unlocks, daily streak and the end-of-deal score sheet.
-import { POINTS, MAX_HINTS, PAR_MOVES } from './engine.js';
+import { POINTS, PAR_MOVES } from './engine.js';
 import { T } from './i18n.js';
 
 export const TOP_LEVEL = 52;
@@ -93,9 +93,8 @@ export function finish(player, g, mode, won) {
     if ('back' in r) gains.push({ text: t.gainBack(r.back), color: BACKS[r.back].color, use: 'back', index: r.back });
     if (r.suits) gains.push({ text: t.gainSuits(r.suits), color: '#FDFDFA', badge: String(r.suits) });
   }
-  p.bank = Math.min(MAX_HINTS, g.hints + hints);
-  const got = p.bank - g.hints;
-  if (got) gains.push({ text: t.gainHints(got), color: '#E9BE55', badge: '+' + got, round: true });
+  p.bank = g.hints + hints;
+  if (hints) gains.push({ text: t.gainHints(hints), color: '#E9BE55', badge: '+' + hints, round: true });
 
   return { player: p, result: { won, rows, total: fmt(total), from: player.level, up: p.level > player.level, gains } };
 }

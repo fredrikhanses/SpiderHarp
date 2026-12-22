@@ -255,7 +255,7 @@ function pointsPage() {
       ${MODES.map(([n, suits]) => `<div class="pay"><span>${[...suits].map((s) => suit(s, 24, '#FDFDFA')).join('')}${P.suitsText(n)}</span><span class="serif">\u00d7 ${P.fmt(P.MULTIPLIER[n])}</span></div>`).join('')}
       <p>${t.harderText}</p></section>
       <section class="earn"><h2 class="title">${t.earning}</h2><ul>${earn.map(([n, text]) => `<li><span class="coin">${n}</span>${text}</li>`).join('')}</ul>
-      <p>${t.earnText(E.MAX_HINTS)}</p></section></aside></div>`;
+      <p>${t.earnText}</p></section></aside></div>`;
 }
 
 const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage };

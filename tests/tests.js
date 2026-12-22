@@ -21,6 +21,8 @@ function game(cols, extra = {}) {
   return g;
 }
 const run = (from, to, make = S) => Array.from({ length: from - to + 1 }, (_, k) => make(from - k));
+// A finished game with 1,000 points in 128 moves.
+const won = (over = {}) => ({ ...E.deal(1, 2), base: 1000, pts: 1000, moves: 128, n: { run: 8, turned: 40 }, hints: 3, ...over });
 
 test('a deal has 54 cards on the table and 50 in the stock', () => {
   for (const suits of [1, 2, 4]) {
@@ -72,9 +74,10 @@ test('undo costs 5, spoils the clean run and never pays a hint twice', () => {
   eq([again.awards, again.hints, again.pts], [['empty', 'run', 'pair', 'empty'], 4, 420]);
 });
 test('points never drop below zero', () => { const g = game([[S(7)], [S(8)]]); eq(E.undo(E.move(g, 0, 0, 1), g).pts, 0); });
-test('hints stop at 9', () => {
+test('hints have no upper limit', () => {
   const g = game([[...run(13, 2)], [S(1)]], { hints: 9, done: [[H(1)]] });
-  eq(E.move(g, 1, 0, 0).hints, 9);
+  eq(E.move(g, 1, 0, 0).hints, 10);
+  eq(P.finish({ ...P.newPlayer(), level: 14, xp: 9099 }, won({ hints: 40 }), { suits: 1 }, false).player.bank, 42);
 });
 test('rows are dealt only when no column is empty', () => {
   const g = E.deal(3, 2);
@@ -94,7 +97,6 @@ test('hints are always playable and playing them always ends', () => {
   }
 });
 
-const won = (over = {}) => ({ ...E.deal(1, 2), base: 1000, pts: 1000, moves: 128, n: { run: 8, turned: 40 }, hints: 3, ...over });
 test('a win adds saved moves, then the suit multiplier', () => {
   const { result } = P.finish(P.newPlayer(), won(), { suits: 2 }, true);
   eq(result.total, '1,566');

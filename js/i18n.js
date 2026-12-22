@@ -65,7 +65,7 @@ const en = {
   },
   harder: 'Harder deals pay more', harderText: 'This counts when you win. If you end a deal early, you keep the points you scored.',
   earning: 'Earning hints', earn: ['You start with three.', 'For every second run you complete.', 'For each new level.', 'For winning the daily deal.'],
-  earnText: (n) => `You can hold up to ${n}. If there is no good move to show, your hint is not used.`,
+  earnText: 'You can save as many as you like. If there is no good move to show, your hint is not used.',
 };
 
 const sv = {
@@ -130,7 +130,7 @@ const sv = {
   },
   harder: 'Svårare givar ger mer', harderText: 'Det här räknas när du vinner. Om du avslutar en giv i förtid behåller du de poäng du har fått.',
   earning: 'Så får du tips', earn: ['Du börjar med tre.', 'För varannan svit du gör klar.', 'För varje ny nivå.', 'För att vinna dagens giv.'],
-  earnText: (n) => `Du kan ha högst ${n}. Om det inte finns något bra drag att visa används inget tips.`,
+  earnText: 'Du kan spara hur många du vill. Om det inte finns något bra drag att visa används inget tips.',
 };
 
 export const LANGUAGES = { en, sv };

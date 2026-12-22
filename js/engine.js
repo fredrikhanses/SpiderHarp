@@ -4,7 +4,6 @@
 // from the number. In each column the first `down[c]` cards are face down.
 
 export const POINTS = { turned: 5, empty: 25, run: 100, clean: 50, pair: 75, undo: 5, saved: 2, streak: 50 };
-export const MAX_HINTS = 9;
 export const PAR_MOVES = 150;
 export const PAIR_MOVES = 12;
 
@@ -92,7 +91,8 @@ function collectRun(g, c) {
   const due = Math.floor(g.done.length / 2);
   if (due > g.paid) {
     g.paid = due;
-    if (g.hints < MAX_HINTS) { g.hints++; g.awards.push('hint'); }
+    g.hints++;
+    g.awards.push('hint');
   }
   settle(g, c);
 }
