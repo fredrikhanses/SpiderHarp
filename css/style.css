@@ -92,6 +92,8 @@ h1 { font-size: 32px; }
 .score { display: flex; align-items: baseline; gap: 10px; font-size: 16px; color: var(--dim); }
 .score .serif { font-size: 40px; line-height: 1; color: var(--gold-soft); }
 .board { position: relative; z-index: 2; flex: 1 1 0; min-height: 0; }
+/* Side borders: no cards where a swipe from the edge means "go back". */
+.board, .notice { background: linear-gradient(var(--rail) 0 0) left / var(--edge) 100% no-repeat, linear-gradient(var(--rail) 0 0) right / var(--edge) 100% no-repeat; }
 .slot { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border-radius: 8px; border: 2px solid rgba(255,255,255,.34); }
 .slot.target { border: 4px solid var(--gold-ring); }
 .card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); transform-origin: 0 0; cursor: pointer; touch-action: none; border-radius: 8px; will-change: transform; }

@@ -4,6 +4,7 @@ import { BONUS_NAMES, fmt } from './progress.js';
 import { cardFace, cardName, icon, isRed, suit, RANKS } from './art.js';
 
 const TOP = 20;            // space above the columns
+const EDGE = 32;           // screen pixels kept free at each side, clear of the system's back swipe
 const DRAG_START = 9;      // how far a finger moves before a tap becomes a drag
 const RUN_CARD = 50, RUN_HEIGHT = 72;
 
@@ -57,12 +58,14 @@ export function createTable({ screen, play }) {
 
   function measure() {
     const { W, port } = size, h = el.board.clientHeight;
-    const pad = port ? 18 : 24, gap = port ? 8 : 12;
-    const cw = Math.min(Math.floor((W - pad * 2 - gap * 9) / 10), port ? 104 : 116), ch = Math.round(cw * 1.42);
+    const pad = port ? 18 : 24, gap = port ? 6 : 12;
+    const edge = Math.ceil(EDGE / size.zoom), inner = port ? 8 : 12;
+    const cw = Math.min(Math.floor((W - (edge + inner) * 2 - gap * 9) / 10), port ? 104 : 116), ch = Math.round(cw * 1.42);
     geo = { cw, ch, step: cw + gap, left: Math.round((W - cw * 10 - gap * 9) / 2), room: h - TOP - 8 };
     screen.style.setProperty('--cw', cw + 'px');
     screen.style.setProperty('--ch', ch + 'px');
     screen.style.setProperty('--pad', pad + 'px');
+    screen.style.setProperty('--edge', edge + 'px');
   }
   const colX = (c) => geo.left + c * geo.step;
 
