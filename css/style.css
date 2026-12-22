@@ -56,7 +56,7 @@ h1 { font-size: 32px; }
 .mode[aria-pressed=true] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
 .mode[aria-disabled=true] { border-style: dashed; cursor: default; }
 .mode[aria-disabled=true] .suits { opacity: .6; }
-.deal { height: 56px; flex-shrink: 0; border: 2px solid var(--gold); color: var(--gold-soft); }
+.deal { flex-shrink: 0; }
 .daily { width: 440px; padding: 24px 28px; border-radius: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .daily .date { display: flex; align-items: center; gap: 20px; color: var(--ink-soft); }
 .daily .date .serif { font-size: 88px; line-height: .9; color: var(--red); }

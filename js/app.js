@@ -162,7 +162,7 @@ function homePage() {
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
       <h2>${t.startNew}</h2><div class="modes">${modes}</div>
-      ${btn('deal', 'btn deal', t.dealSuits(P.suitsText(S.pick)))}</section>
+      ${btn('deal', 'btn gold deal', t.dealSuits(P.suitsText(S.pick)))}</section>
       ${dailyCard()}</div>
     <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(p.level)}</span>
       <span><b>${P.fmt(p.xp)}</b> ${levelGoal()}</span></div><ol class="levels" style="margin:0;padding:0">${levels}</ol></div></footer>`;
