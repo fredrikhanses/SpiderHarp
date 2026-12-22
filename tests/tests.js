@@ -109,8 +109,26 @@ test('levels unlock rewards and hints', () => {
   eq(result.gains.map((x) => x.text), ['Burgundy table unlocked', 'Extra hint']);
 });
 test('the top level keeps counting', () => {
-  const { player } = P.finish({ ...P.newPlayer(), level: 13, xp: 99999 }, won(), { suits: 1 }, false);
-  eq([player.level, player.xp], [13, 100999]);
+  const { player } = P.finish({ ...P.newPlayer(), level: 52, xp: 99999 }, won(), { suits: 1 }, false);
+  eq([player.level, player.xp], [52, 100999]);
+});
+test('every level has a reward and every reward has a level', () => {
+  const got = Array.from({ length: P.TOP_LEVEL }, (_, i) => P.rewardAt(i + 1));
+  // The green table and red back come with level 1, alongside one-suit deals.
+  eq(got.filter((r) => 'table' in r).length, P.TABLES.length - 1, 'tables');
+  eq(got.filter((r) => 'back' in r).length, P.BACKS.length - 1, 'card backs');
+  eq(got.map((r, i) => (r.hint ? i + 1 : 0)).filter(Boolean), [2, 6, 9, 15, 19, 22, 25, 28, 32, 35, 38, 41, 45, 48, 51], 'hint levels');
+  [P.TABLES, P.BACKS].forEach((list, k) => list.forEach((x, i) => eq(P.levelSuit(x.level), Math.floor(i / (4 + k)), 'suit of a reward')));
+  for (const t of Object.values(LANGUAGES)) {
+    eq([t.tableNames.length, t.backNames.length], [P.TABLES.length, P.BACKS.length], 'names');
+    eq([P.TABLES.every((_, i) => t.tableReward(i)), P.BACKS.every((_, i) => t.backReward(i))], [true, true], 'reward names');
+  }
+});
+test('a level 13 player from before carries on into the hearts', () => {
+  const { player, result } = P.finish({ ...P.newPlayer(), level: 13, xp: 20000 }, won(), { suits: 1 }, false);
+  eq([player.level, player.xp], [15, 2900]);
+  eq([P.levelRank(15), P.LEVEL_SUITS[P.levelSuit(15)]], [2, 'h']);
+  eq(result.gains.map((x) => x.text), ['Rosewood table unlocked', 'Extra hints']);
 });
 test('the daily streak grows, pays once a day and lapses', () => {
   const day = 20000, daily = (d) => ({ suits: 1, daily: true, day: d });

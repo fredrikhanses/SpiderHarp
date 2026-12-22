@@ -2,28 +2,48 @@
 import { POINTS, MAX_HINTS, PAR_MOVES } from './engine.js';
 import { T } from './i18n.js';
 
-export const TOP_LEVEL = 13;
+export const TOP_LEVEL = 52;
 export const MULTIPLIER = { 1: 1, 2: 1.5, 4: 2 };
 export const SUIT_LEVEL = { 1: 1, 2: 5, 4: 12 };
 
+// Names are in i18n.js, in the same order. Every suit has four tables and five
+// card backs, so the collection shows one suit at a time.
 export const TABLES = [
-  { felt: '#1F6249', rail: '#10362A', level: 1 },
-  { felt: '#6B2432', rail: '#3D111B', level: 4 },
-  { felt: '#234A6B', rail: '#11283C', level: 8 },
-  { felt: '#4A3A2E', rail: '#271C15', level: 11 },
-];
+  ['#1F6249', '#10362A', 1], ['#6B2432', '#3D111B', 4], ['#234A6B', '#11283C', 8], ['#4A3A2E', '#271C15', 11],
+  ['#7A4145', '#3F1E21', 14], ['#8A4630', '#472213', 17], ['#4B2A4F', '#28142B', 21], ['#8C1C36', '#480C1A', 24],
+  ['#1C6468', '#0D3538', 27], ['#2A4596', '#14224D', 30], ['#45525E', '#232B33', 34], ['#573C82', '#2C1D45', 37],
+  ['#4F5B2A', '#282F13', 40], ['#17453B', '#0A2620', 43], ['#70486A', '#3A2136', 47], ['#1B2436', '#0C111C', 50],
+].map(([felt, rail, level]) => ({ felt, rail, level }));
 export const BACKS = [
-  { color: '#9A1F2E', level: 1 },
-  { color: '#1F4E7A', level: 3 },
-  { color: '#A8641A', level: 7 },
-  { color: '#2B2B33', level: 10 },
-  { color: '#3B2A55', level: 13, web: true },
-];
-const EXTRA_HINT_LEVELS = [2, 6, 9];
+  ['#9A1F2E', 1], ['#1F4E7A', 3], ['#A8641A', 7], ['#2B2B33', 10], ['#3B2A55', 13, 'web'],
+  ['#A3324F', 16, 'hearts'], ['#C2553F', 18, 'scales'], ['#5E2750', 20, 'dots'], ['#B8482A', 23, 'sunset'], ['#4A1226', 26, 'rose'],
+  ['#234A6B', 29, 'harlequin'], ['#1B6A7D', 31, 'waves'], ['#0F7A55', 33, 'emerald'], ['#1C2550', 36, 'night'], ['#54206E', 39, 'crown'],
+  ['#2F6B34', 42, 'clover'], ['#1D4A3A', 44, 'forest'], ['#B9791B', 46, 'honeycomb'], ['#14233B', 49, 'aurora'], ['#10362A', 52, 'harp'],
+].map(([color, level, art]) => ({ color, level, art }));
+
+// Levels run through the deck: spades, hearts, diamonds, then clubs.
+export const LEVEL_SUITS = ['s', 'h', 'd', 'c'];
+export const levelRank = (level) => ((level - 1) % 13) + 1;
+export const levelSuit = (level) => Math.floor((level - 1) / 13);
+
+// What reaching a level gives: { table }, { back }, { suits } or, for the rest, an extra hint.
+export function rewardAt(level) {
+  const table = TABLES.findIndex((x) => x.level === level), back = BACKS.findIndex((x) => x.level === level);
+  const suits = [1, 2, 4].find((n) => SUIT_LEVEL[n] === level);
+  if (suits) return { suits };
+  if (table >= 0) return { table };
+  if (back >= 0) return { back };
+  return { hint: true };
+}
+export function rewardName(level) {
+  const { t } = T, r = rewardAt(level);
+  return r.suits ? t.suitReward[r.suits] : r.hint ? t.gainHints(1) : 'table' in r ? t.tableReward(r.table) : t.backReward(r.back);
+}
 
 export const fmt = (x) => x.toLocaleString(T.t.locale).replace('-', '\u2212');
 export const suitsText = (n) => T.t.suitCount(n);
-export const need = (level) => 2500 + 500 * level;
+// Points to leave a level. The climb is steep through the spades and gentle after that.
+export const need = (level) => (level <= 13 ? 2500 + 500 * level : 9000 + 100 * (level - 13));
 
 // Calendar day as a whole number, in the player's own time zone.
 export const dayNumber = (d) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
@@ -67,10 +87,11 @@ export function finish(player, g, mode, won) {
   while (p.level < TOP_LEVEL && p.xp >= need(p.level)) {
     p.xp -= need(p.level);
     p.level++;
-    hints += EXTRA_HINT_LEVELS.includes(p.level) ? 2 : 1;
-    TABLES.forEach((x, i) => { if (x.level === p.level) gains.push({ text: t.gainTable[i], color: x.felt, use: 'table', index: i }); });
-    BACKS.forEach((b, i) => { if (b.level === p.level) gains.push({ text: t.gainBack[i], color: b.color, use: 'back', index: i }); });
-    [2, 4].forEach((n) => { if (SUIT_LEVEL[n] === p.level) gains.push({ text: t.gainSuits(n), color: '#FDFDFA', badge: String(n) }); });
+    const r = rewardAt(p.level);
+    hints += r.hint ? 2 : 1;
+    if ('table' in r) gains.push({ text: t.gainTable(r.table), color: TABLES[r.table].felt, use: 'table', index: r.table });
+    if ('back' in r) gains.push({ text: t.gainBack(r.back), color: BACKS[r.back].color, use: 'back', index: r.back });
+    if (r.suits) gains.push({ text: t.gainSuits(r.suits), color: '#FDFDFA', badge: String(r.suits) });
   }
   p.bank = Math.min(MAX_HINTS, g.hints + hints);
   const got = p.bank - g.hints;

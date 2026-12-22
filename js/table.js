@@ -1,7 +1,7 @@
 // The card table. All 104 cards stay in the page and glide between places.
 import * as E from './engine.js';
 import { fmt } from './progress.js';
-import { cardFace, cardName, icon, isRed, suit, RANKS } from './art.js';
+import { cardFace, cardName, icon, isRed, levelFace, suit } from './art.js';
 import { T } from './i18n.js';
 
 const TOP = 20;            // space above the columns
@@ -96,7 +96,7 @@ export function createTable({ screen, play }) {
     el.hints.textContent = g.hints;
     el.lvl.textContent = T.t.level(view.level);
     el.lvlBar.style.width = view.levelPct + '%';
-    el.lvlCard.innerHTML = RANKS[view.level - 1] + suit('s', 16);
+    el.lvlCard.innerHTML = levelFace(view.level, 16);
 
     el.runs.setAttribute('aria-label', T.t.runsDone(g.done.length));
     el.runs.innerHTML = Array.from({ length: 8 }, (_, i) => {

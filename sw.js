@@ -1,7 +1,7 @@
 // Keeps SpiderHarp playable offline. The network wins when it is there, so
 // updates show up on the next visit without changing anything in this file.
-const CACHE = 'spiderharp-v2';
-const FILES = ['./', 'css/style.css', 'js/app.js', 'js/art.js', 'js/engine.js', 'js/i18n.js', 'js/progress.js', 'js/table.js',
+const CACHE = 'spiderharp-v3';
+const FILES = ['./', 'css/style.css', 'js/app.js', 'js/art.js', 'js/backs.js', 'js/engine.js', 'js/i18n.js', 'js/progress.js', 'js/table.js',
   'fonts/besley-latin.woff2', 'fonts/libre-franklin-latin.woff2', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

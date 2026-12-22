@@ -1,7 +1,8 @@
 import * as E from './engine.js';
 import * as P from './progress.js';
 import { createTable } from './table.js';
-import { icon, suit, backArt, RANKS, cardName } from './art.js';
+import { icon, suit, RANKS, cardName, isRed, levelFace } from './art.js';
+import { backArt } from './backs.js';
 import { T, LANGUAGES, LANGUAGE_NAMES, setLanguage, deviceLanguage } from './i18n.js';
 
 const SAVE_KEY = 'spiderharp.v1';
@@ -16,7 +17,7 @@ const S = {
   lang: null,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   // this visit only
-  screen: 'home', sel: null, msg: '', asking: null, result: null, next: null,
+  screen: 'home', suit: null, sel: null, msg: '', asking: null, result: null, next: null,
 };
 const SAVED = ['lang', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
@@ -112,10 +113,11 @@ const play = {
 };
 
 const actions = {
-  home: () => set({ screen: 'home', sel: null }),
+  home: () => set({ screen: 'home', suit: null, sel: null }),
   table: () => set({ screen: 'table' }),
   points: () => set({ screen: 'points' }),
-  collection: () => set({ screen: 'collection' }),
+  collection: () => set({ screen: 'collection', suit: null }),
+  suit: (i) => set({ suit: +i }),
   pick: (n) => { if (S.player.level >= P.SUIT_LEVEL[n]) set({ pick: +n }); },
   deal: () => ask(mode(S.pick)),
   daily: () => (dailyLive() ? set({ screen: 'table' }) : ask({ daily: true })),
@@ -135,9 +137,16 @@ const dailyLive = () => S.live && S.mode.daily && S.mode.day === today();
 /* ---------- pages ---------- */
 
 const btn = (act, cls, label, arg = '') => `<button class="${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
-const pageHead = (title) => `<header class="page-head"><button class="square" data-act="home" aria-label="${T.t.backHome}">${icon('back', 22)}</button><h1>${title}</h1></header>`;
-const levelPct = () => (S.player.level >= P.TOP_LEVEL ? 100 : Math.round((S.player.xp / P.need(S.player.level)) * 100));
+const pageHead = (title, extra = '') => `<header class="page-head"><button class="square" data-act="home" aria-label="${T.t.backHome}">${icon('back', 22)}</button><h1>${title}</h1>${extra}</header>`;
+const levelPct = () => (S.player.level >= P.TOP_LEVEL ? 100 : Math.min(100, Math.round((S.player.xp / P.need(S.player.level)) * 100)));
 const levelGoal = () => (S.player.level >= P.TOP_LEVEL ? T.t.goalTop : T.t.goal(P.fmt(P.need(S.player.level)), S.player.level + 1));
+
+// One suit of levels is on show at a time: the player's own, until they pick another.
+const shownSuit = () => S.suit ?? P.levelSuit(S.player.level);
+const suitTabs = () => `<div class="suit-tabs" role="group" aria-label="${T.t.chooseSuit}">${P.LEVEL_SUITS.map((s, i) => {
+  const on = i === shownSuit();
+  return `<button data-act="suit" data-arg="${i}" aria-pressed="${on}" aria-label="${T.t.levelsIn(T.t.suits[s], i * 13 + 1, i * 13 + 13)}">${suit(s, 24, on ? undefined : '#FDFDFA')}</button>`;
+}).join('')}</div>`;
 
 const MODES = [[1, 's'], [2, 'sh'], [4, 'shdc']];
 
@@ -150,9 +159,9 @@ function homePage() {
       <b>${P.suitsText(n)}</b><span>${lock ? t.opensAt(P.SUIT_LEVEL[n]) : t.modeNotes[n]}</span></button>`;
   }).join('');
   const levels = RANKS.map((r, i) => {
-    const near = i === p.level - 1 || i === p.level;
-    const face = i < p.level ? `<div class="face serif">${r}${suit('s', 30)}</div>` : `<div class="backdrop"><span class="serif">${r}</span></div>`;
-    return `<li class="${near ? 'near' : ''} ${i === p.level - 1 ? 'now' : ''}">${face}<span>${t.rewards[i]}</span></li>`;
+    const level = shownSuit() * 13 + i + 1, near = level === p.level || level === p.level + 1;
+    const face = level <= p.level ? `<div class="face serif">${levelFace(level, 30)}</div>` : `<div class="backdrop"><span class="serif">${r}</span></div>`;
+    return `<li class="${near ? 'near' : ''} ${level === p.level ? 'now' : ''}">${face}<span>${P.rewardName(level)}</span></li>`;
   }).join('');
   const langs = Object.keys(LANGUAGES).map((l) => `<button data-act="lang" data-arg="${l}" lang="${l}" aria-label="${LANGUAGE_NAMES[l]}" aria-pressed="${l === T.lang}">${l.toUpperCase()}</button>`).join('');
   return `<header class="home-head wrap"><h1>SpiderHarp</h1><nav>
@@ -164,7 +173,7 @@ function homePage() {
       <h2>${t.startNew}</h2><div class="modes">${modes}</div>
       ${btn('deal', 'btn gold deal', t.dealSuits(P.suitsText(S.pick)))}</section>
       ${dailyCard()}</div>
-    <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(p.level)}</span>
+    <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(P.levelRank(p.level), t.suits[P.LEVEL_SUITS[P.levelSuit(p.level)]])}</span>${suitTabs()}
       <span><b>${P.fmt(p.xp)}</b> ${levelGoal()}</span></div><ol class="levels" style="margin:0;padding:0">${levels}</ol></div></footer>`;
 }
 
@@ -189,10 +198,13 @@ function dailyCard() {
 function resultPage() {
   const { result: r, player: p, next } = S, { t } = T;
   const upcoming = p.level < P.TOP_LEVEL && !r.gains.length
-    ? [{ text: t.next(t.rewards[p.level].toLowerCase(), p.level + 1), color: '#FDFDFA', badge: RANKS[p.level] }] : [];
-  const gains = [...r.gains, ...upcoming].map((k) => {
+    ? [{ text: t.next(P.rewardName(p.level + 1).toLowerCase(), p.level + 1), color: '#FDFDFA', badge: RANKS[P.levelRank(p.level + 1) - 1], red: isRed(P.LEVEL_SUITS[P.levelSuit(p.level + 1)]) }] : [];
+  // Several levels at once can earn more than fits; the rest wait in the collection.
+  const more = r.gains.length > 4 ? r.gains.length - 3 : 0;
+  const list = more ? [...r.gains.slice(-3), { text: t.moreGains(more), color: '#FDFDFA', badge: '+' + more }] : [...r.gains, ...upcoming];
+  const gains = list.map((k) => {
     const use = k.use && (S.player[k.use] === k.index ? t.inUse : t.use);
-    return `<div class="gain"><i class="${k.round ? 'round' : ''}" style="background:${k.color}">${k.badge || ''}</i><span>${k.text}</span>
+    return `<div class="gain"><i class="${k.round ? 'round' : ''}" style="background:${k.color}${k.red ? ';color:var(--card-red)' : ''}">${k.badge || ''}</i><span>${k.text}</span>
       ${use ? btn(k.use === 'table' ? 'useTable' : 'useBack', '', use, k.index) : ''}</div>`;
   }).join('');
   return `<div class="result wrap"><section class="sheet"><h1>${r.won ? t.won : t.ended}</h1>
@@ -200,7 +212,7 @@ function resultPage() {
       <tbody>${r.rows.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
       <div class="total"><span>${t.total}</span><span class="serif">${r.total}</span></div></section>
     <section class="outcome"><div class="level-cards serif" aria-hidden="true">
-      ${r.up ? `<div class="old">${RANKS[r.from - 1]}${suit('s', 26)}</div>` : ''}<div class="new">${RANKS[p.level - 1]}${suit('s', 68)}</div></div>
+      ${r.up ? `<div class="old">${levelFace(r.from, 26)}</div>` : ''}<div class="new">${levelFace(p.level, 68)}</div></div>
       <div class="reach"><h2 class="title">${r.up ? t.reached(p.level) : t.level(p.level)}</h2>
         <div class="bar"><i style="width:${levelPct()}%"></i></div><div>${P.fmt(p.xp)} ${levelGoal()}</div></div>
       <div class="gains">${gains}</div>
@@ -210,15 +222,17 @@ function resultPage() {
 function collectionPage() {
   const { player: p } = S, { t } = T;
   const cards = [1, 3, 2, 4].flatMap((n, c) => Array.from({ length: n }, (_, i) => `<i style="left:${18 + c * 56}px;top:${18 + i * 18}px"></i>`)).join('');
+  // Four tables and five backs belong to each suit.
+  const from = (list, size) => list.map((x, i) => [x, i]).slice(shownSuit() * size, (shownSuit() + 1) * size);
   const item = (x, name, i, act, on, art) => {
     const lock = p.level < x.level;
     return `<button class="item" data-act="${act}" data-arg="${i}" aria-pressed="${on}" aria-disabled="${lock}">${art}
-      <span class="name">${lock ? icon('lock', 20) : on ? icon('check', 20, 3) : ''}${lock ? t.locked(name, x.level) : name}</span></button>`;
+      <span class="name">${lock ? icon('lock', 20) : on ? icon('check', 20, 3) : ''}<span>${lock ? t.locked(name, x.level) : name}</span></span></button>`;
   };
-  return `${pageHead(t.collection)}<div class="page collection wrap"><h2 class="title">${t.tables}</h2>
-    <div class="tables">${P.TABLES.map((x, i) => item(x, t.tableNames[i], i, 'useTable', p.table === i, `<div class="swatch" style="background:${x.felt}"><div>${cards}</div></div>`)).join('')}</div>
+  return `${pageHead(t.collection, suitTabs())}<div class="page collection wrap"><h2 class="title">${t.tables}</h2>
+    <div class="tables">${from(P.TABLES, 4).map(([x, i]) => item(x, t.tableNames[i], i, 'useTable', p.table === i, `<div class="swatch" style="background:${x.felt}"><div>${cards}</div></div>`)).join('')}</div>
     <h2 class="title">${t.backs}</h2>
-    <div class="backs">${P.BACKS.map((b, i) => item(b, t.backNames[i], i, 'useBack', p.back === i, `<div class="back" style='background-color:${b.color};background-image:${backArt(b)}'></div>`)).join('')}</div></div>`;
+    <div class="backs">${from(P.BACKS, 5).map(([b, i]) => item(b, t.backNames[i], i, 'useBack', p.back === i, `<div class="back" style='background-color:${b.color};background-image:${backArt(b)}'></div>`)).join('')}</div></div>`;
 }
 
 function pointsPage() {

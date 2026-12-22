@@ -1,9 +1,10 @@
-// Suit shapes, icons and card backs.
+// Suit shapes, icons and card faces.
 import { rankOf, suitOf } from './engine.js';
 import { T } from './i18n.js';
+import { LEVEL_SUITS, levelRank, levelSuit } from './progress.js';
 
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const SUIT_PATHS = {
+export const SUIT_PATHS = {
   s: 'M12 2C9 7 3 10 3 14.5a4.5 4.5 0 0 0 7.8 3.1C10.6 19.6 9.8 21 8.5 22h7c-1.3-1-2.1-2.4-2.3-4.4A4.5 4.5 0 0 0 21 14.5C21 10 15 7 12 2z',
   h: 'M12 21C7 16.5 3 13 3 8.5A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 9 2.5C21 13 17 16.5 12 21z',
   d: 'M12 2c2 4 4.5 7 7.5 10-3 3-5.5 6-7.5 10-2-4-4.5-7-7.5-10C7.5 9 10 6 12 2z',
@@ -29,6 +30,12 @@ export const icon = (name, size, width = 2) =>
 export const suit = (s, size, color = isRed(s) ? '#B51F2F' : '#1A211E') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${color}" d="${SUIT_PATHS[s]}"/></svg>`;
 
+// The playing card that stands for a level: its rank over its suit.
+export function levelFace(level, size) {
+  const s = LEVEL_SUITS[levelSuit(level)];
+  return `<span style="color:${isRed(s) ? '#B51F2F' : '#1A211E'}">${RANKS[levelRank(level) - 1]}</span>${suit(s, size)}`;
+}
+
 /* Pip positions as fractions of the card. */
 const TOP = 0.35, END = 0.86, MID = (TOP + END) / 2, THIRD = (END - TOP) / 3, L = 0.27, R = 0.73, M = 0.5;
 const corners = [[L, TOP], [R, TOP], [L, END], [R, END]];
@@ -47,19 +54,3 @@ export function cardFace(g, card) {
     : PIPS[r].map(([x, y]) => `<svg class="pip${r === 1 ? ' ace' : ''}${y > MID + 0.01 ? ' turned' : ''}" viewBox="0 0 24 24" aria-hidden="true" style="left:${x * 100}%;top:${y * 100}%">${path}</svg>`).join('');
   return `<span class="front"><span class="index serif">${RANKS[r - 1]}<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg></span>${middle}</span><span class="rear backdrop"></span>`;
 }
-
-/* Card backs: a lattice, or a spider's web for the last one. */
-const LATTICE = [45, -45].map((a) => `repeating-linear-gradient(${a}deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 9px)`).join(', ');
-function web() {
-  const at = (i, r) => { const a = (i * Math.PI) / 6; return `${(50 + r * Math.cos(a)).toFixed(1)} ${(70 + r * Math.sin(a)).toFixed(1)}`; };
-  let d = '';
-  for (let i = 0; i < 12; i++) d += `M50 70L${at(i, 90)}`;
-  for (const r of [14, 28, 43, 59]) {
-    d += `M${at(0, r)}`;
-    for (let i = 0; i < 12; i++) d += `Q${at(i + 0.5, r * 0.84)} ${at(i + 1, r)}`;
-  }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" fill="none" stroke="#E9DDF5"><path d="${d}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-}
-const WEB = web();
-export const backArt = (back) => (back.web ? WEB : LATTICE);
