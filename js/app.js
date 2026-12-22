@@ -164,7 +164,7 @@ function homePage() {
     return `<li class="${near ? 'near' : ''} ${level === p.level ? 'now' : ''}">${face}<span>${P.rewardName(level)}</span></li>`;
   }).join('');
   const langs = Object.keys(LANGUAGES).map((l) => `<button data-act="lang" data-arg="${l}" lang="${l}" aria-label="${LANGUAGE_NAMES[l]}" aria-pressed="${l === T.lang}">${l.toUpperCase()}</button>`).join('');
-  return `<header class="home-head wrap"><h1>SpiderHarp</h1><nav>
+  return `<header class="home-head wrap"><h1>${t.name}</h1><nav>
       <span class="langs" role="group" aria-label="${t.language}">${langs}</span>
       <span class="count"><span class="coin">${live ? g.hints : p.bank}</span>${t.hints}</span>
       ${btn('points', 'btn line small', t.pointsLink)}${btn('collection', 'btn line small', t.collection)}</nav></header>
@@ -272,9 +272,17 @@ function hintText(h) {
   return target.length ? T.t.hintOnto(card, cardName(g, target[target.length - 1])) : T.t.hintEmpty(card);
 }
 
+// The browser tab, and the name and icon label used when adding to a home screen.
+function nameApp() {
+  document.documentElement.lang = T.lang;
+  document.title = T.t.name;
+  document.querySelector('meta[name=apple-mobile-web-app-title]').content = T.t.name;
+  document.querySelector('link[rel=manifest]').href = T.t.manifest;
+}
+
 function render(anim) {
   const { player: p } = S, t = P.TABLES[p.table], b = P.BACKS[p.back];
-  document.documentElement.lang = T.lang;
+  if (document.documentElement.lang !== T.lang || document.title !== T.t.name) nameApp();
   const css = document.documentElement.style;
   css.setProperty('--felt', t.felt); css.setProperty('--rail', t.rail);
   css.setProperty('--back', b.color); css.setProperty('--back-art', backArt(b));

@@ -9,7 +9,7 @@ Spider solitaire for tablets, in landscape and portrait.
 - 52 levels, one for every card in the deck, that unlock harder deals, 16 tables, 20 card backs and extra hints
 - Hints that explain themselves, earned by playing
 - Drag, or tap a card and then a column. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row
-- In English and Swedish. It follows the device's language until you pick one with the EN / SV switch on the home page
+- In English and Swedish, where it is called Spindelharpan. It follows the device's language until you pick one with the EN / SV switch on the home page
 - Progress and the current game are saved on the device. Add it to the home screen to play full screen and offline
 
 ## Running it locally

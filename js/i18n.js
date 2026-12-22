@@ -2,6 +2,7 @@
 // Entries are plain text, lists, or functions that fill in numbers and names.
 
 const en = {
+  name: 'SpiderHarp', manifest: 'manifest.webmanifest',
   locale: 'en-US', dateLocale: 'en-GB',
   // cards
   suits: { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' },
@@ -69,6 +70,7 @@ const en = {
 };
 
 const sv = {
+  name: 'Spindelharpan', manifest: 'manifest.sv.webmanifest',
   locale: 'sv-SE', dateLocale: 'sv-SE',
   suits: { s: 'spader', h: 'hjärter', d: 'ruter', c: 'klöver' },
   card: (r, suit) => `${suit} ${{ 1: 'ess', 11: 'knekt', 12: 'dam', 13: 'kung' }[r] || r}`,
