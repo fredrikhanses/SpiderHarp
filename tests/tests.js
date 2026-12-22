@@ -1,0 +1,130 @@
+import * as E from '../js/engine.js';
+import * as P from '../js/progress.js';
+
+const log = document.getElementById('log');
+let failed = 0, passed = 0;
+function test(name, fn) {
+  const li = document.createElement('li');
+  try { fn(); passed++; li.textContent = 'ok: ' + name; } catch (e) { failed++; li.className = 'bad'; li.textContent = `FAILED: ${name}: ${e.message}`; }
+  log.append(li);
+}
+function eq(got, want, what = 'value') {
+  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what} is ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+}
+const S = (r, set = 0) => set * 2 * 13 + r - 1;        // spade of rank r in a 2-suit game
+const H = (r, set = 0) => (set * 2 + 1) * 13 + r - 1;  // heart of rank r in a 2-suit game
+function game(cols, extra = {}) {
+  const g = { ...E.deal(1, 2), stock: [], ...extra };
+  g.cols = Array.from({ length: 10 }, (_, c) => cols[c] || [S(2, 3)]);
+  g.down = Array.from({ length: 10 }, (_, c) => extra.down?.[c] || 0);
+  return g;
+}
+const run = (from, to, make = S) => Array.from({ length: from - to + 1 }, (_, k) => make(from - k));
+
+test('a deal has 54 cards on the table and 50 in the stock', () => {
+  for (const suits of [1, 2, 4]) {
+    const g = E.deal(7, suits);
+    eq(g.cols.map((c) => c.length), [6, 6, 6, 6, 5, 5, 5, 5, 5, 5]);
+    eq(g.down.map((d, c) => g.cols[c].length - d), Array(10).fill(1), 'face-up cards');
+    eq(new Set([...g.cols.flat(), ...g.stock]).size, 104, 'different cards');
+    eq(new Set(g.stock.concat(g.cols.flat()).map((c) => E.suitOf(g, c))).size, suits, 'suits');
+  }
+});
+test('the same seed gives the same deal', () => eq(E.deal(20261222, 2), E.deal(20261222, 2)));
+test('a card goes on any suit one rank higher, or an empty column', () => {
+  const g = game([[S(7)], [H(8)], [S(9)], []]);
+  eq([E.legal(g, 0, 0, 1), E.legal(g, 0, 0, 2), E.legal(g, 0, 0, 3), E.legal(g, 0, 0, 0)], [true, false, true, false]);
+});
+test('only one-suit sequences move together', () => {
+  const g = game([[H(8), S(7), S(6)], [H(9)], [S(8)]]);
+  eq(E.head(g, 0), 1);
+  eq([E.legal(g, 0, 0, 1), E.legal(g, 0, 1, 2)], [false, true]);
+});
+test('a move turns the next card and clears columns once', () => {
+  let g = game([[H(3), S(7)], [H(8)], [H(4)], []], { down: [1] });
+  g = E.move(g, 0, 1, 1);
+  eq([g.awards, g.pts, g.down[0]], [['turned'], 5, 0]);
+  g = E.move(g, 0, 0, 2);
+  eq([g.awards, g.pts], [['empty'], 30]);
+  g = E.move(g, 1, 1, 0);
+  g = E.move(g, 0, 0, 1);
+  eq([g.awards, g.pts], [[], 30], 'second clear');
+});
+test('king to ace leaves the table, with clean and quick bonuses', () => {
+  let g = game([[...run(13, 2)], [S(1)], [...run(13, 2, H)], [H(1)]]);
+  g = E.move(g, 1, 0, 0);
+  eq([g.awards, g.done.length, g.cols[0].length], [['empty', 'run', 'clean', 'empty'], 1, 0]);
+  g = E.move(g, 3, 0, 2);
+  eq(g.awards, ['empty', 'run', 'clean', 'pair', 'hint', 'empty']);
+  eq([g.pts, g.hints], [475, 4]);
+});
+test('a mixed-suit king to ace stays', () => {
+  const g = E.move(game([[...run(13, 2)], [H(1)]]), 1, 0, 0);
+  eq([g.done.length, g.cols[0].length], [0, 13]);
+});
+test('undo costs 5, spoils the clean run and never pays a hint twice', () => {
+  const first = game([[...run(13, 2)], [S(1)], [...run(13, 2, H)], [H(1)]]);
+  const a = E.move(first, 1, 0, 0), b = E.move(a, 3, 0, 2);
+  const back = E.undo(b, a);
+  eq([back.pts, back.hints, back.undos], [195, 4, 1]);
+  const again = E.move(back, 3, 0, 2);
+  eq([again.awards, again.hints, again.pts], [['empty', 'run', 'pair', 'empty'], 4, 420]);
+});
+test('points never drop below zero', () => { const g = game([[S(7)], [S(8)]]); eq(E.undo(E.move(g, 0, 0, 1), g).pts, 0); });
+test('hints stop at 9', () => {
+  const g = game([[...run(13, 2)], [S(1)]], { hints: 9, done: [[H(1)]] });
+  eq(E.move(g, 1, 0, 0).hints, 9);
+});
+test('rows are dealt only when no column is empty', () => {
+  const g = E.deal(3, 2);
+  eq(E.dealRow(g).stock.length, 40);
+  eq(E.canDealRow({ ...g, cols: [[], ...g.cols.slice(1)] }), false);
+});
+test('hints are always playable and playing them always ends', () => {
+  for (let seed = 1; seed <= 150; seed++) {
+    let g = E.deal(seed, [1, 2, 4][seed % 3]), h, n = 0;
+    while (!E.isWon(g) && (h = E.findHint(g))) {
+      if (!h.stock && !E.legal(g, h.from, h.i, h.to)) throw new Error('illegal hint in deal ' + seed);
+      g = h.stock ? E.dealRow(g) : E.move(g, h.from, h.i, h.to);
+      if (new Set([...g.cols.flat(), ...g.stock, ...g.done.flat()]).size !== 104) throw new Error('lost a card in deal ' + seed);
+      if (g.down.some((d, c) => d && d >= g.cols[c].length)) throw new Error('covered column in deal ' + seed);
+      if (++n > 1000) throw new Error('endless hints in deal ' + seed);
+    }
+  }
+});
+
+const won = (over = {}) => ({ ...E.deal(1, 2), base: 1000, pts: 1000, moves: 128, n: { run: 8, turned: 40 }, hints: 3, ...over });
+test('a win adds saved moves, then the suit multiplier', () => {
+  const { result } = P.finish(P.newPlayer(), won(), { suits: 2 }, true);
+  eq(result.total, '1,566');
+});
+test('ending early keeps the plain points', () => {
+  const { result, player } = P.finish(P.newPlayer(), won(), { suits: 4 }, false);
+  eq([result.total, player.xp, player.level], ['1,000', 1000, 1]);
+});
+test('levels unlock rewards and hints', () => {
+  const { player, result } = P.finish({ ...P.newPlayer(), level: 3, xp: 3900 }, won(), { suits: 1 }, true);
+  eq([player.level, player.xp, player.bank], [4, 944, 4]);
+  eq(result.gains.map((x) => x.text), ['Burgundy table unlocked', 'Extra hint']);
+});
+test('the top level keeps counting', () => {
+  const { player } = P.finish({ ...P.newPlayer(), level: 13, xp: 99999 }, won(), { suits: 1 }, false);
+  eq([player.level, player.xp], [13, 100999]);
+});
+test('the daily streak grows, pays once a day and lapses', () => {
+  const day = 20000, daily = (d) => ({ suits: 1, daily: true, day: d });
+  const p1 = P.finish(P.newPlayer(), won(), daily(day), true).player;
+  eq([p1.streak, p1.xp, p1.bank], [1, 1094, 4]);
+  eq(P.finish(p1, won(), daily(day), true).player.xp, 1094 + 1044, 'second win that day');
+  const p2 = P.finish(p1, won(), daily(day + 1), true).player;
+  eq([p2.streak, P.currentStreak(p2, day + 2), P.currentStreak(p2, day + 3)], [2, 2, 0]);
+  eq(P.finish(p2, won(), daily(day + 5), true).player.streak, 1, 'after a gap');
+  eq(P.finish(p2, won(), daily(day + 2), false).player.streak, 2, 'after giving up');
+});
+test('day numbers follow the calendar', () => {
+  eq(P.dayNumber(new Date(2027, 0, 1, 0, 5)) - P.dayNumber(new Date(2026, 11, 31, 23, 55)), 1);
+  eq(P.dailySeed(new Date(2026, 11, 22)), 20261222);
+});
+
+const line = failed ? `${failed} failed, ${passed} passed` : `All ${passed} tests passed`;
+document.getElementById('summary').textContent = document.title = line;

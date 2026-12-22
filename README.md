@@ -1,0 +1,32 @@
+# SpiderHarp
+
+Spider solitaire for tablets, in landscape and portrait.
+
+**Play it: https://fredrikhanses.github.io/SpiderHarp/**
+
+- Deals with 1, 2 or 4 suits, and a daily deal with a streak
+- Points and bonuses for turned cards, empty columns, clean runs and quick pairs
+- Thirteen levels, from the ace to the king of spades, that unlock harder deals, tables and card backs
+- Hints that explain themselves, earned by playing
+- Drag, or tap a card and then a column. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row
+- Progress and the current game are saved on the device. Add it to the home screen to play full screen and offline
+
+## Running it locally
+
+There is nothing to build or install. Serve the folder and open it:
+
+    python -m http.server 8000
+
+Then go to http://localhost:8000. The tests run in the browser at http://localhost:8000/tests/.
+
+## Code
+
+| File | What it does |
+| --- | --- |
+| `js/engine.js` | Rules, scoring, undo and hints, as pure functions |
+| `js/progress.js` | Levels, unlocks, daily streak and the score sheet |
+| `js/table.js` | The card table: layout, animation, drag, tap and keyboard |
+| `js/art.js` | Suits, card faces and card backs |
+| `js/app.js` | Pages, saving and wiring |
+
+The fonts, Besley and Libre Franklin, are under the SIL Open Font License (`fonts/OFL.txt`).

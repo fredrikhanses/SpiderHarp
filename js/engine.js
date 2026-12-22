@@ -1,0 +1,160 @@
+// Spider rules and scoring. Pure functions: every move returns a new game.
+//
+// A card is an integer 0-103: eight sets of thirteen, so rank and suit follow
+// from the number. In each column the first `down[c]` cards are face down.
+
+export const POINTS = { turned: 5, empty: 25, run: 100, clean: 50, pair: 75, undo: 5, saved: 2, streak: 50 };
+export const MAX_HINTS = 9;
+export const PAR_MOVES = 150;
+export const PAIR_MOVES = 12;
+
+const SUITS = { 1: ['s'], 2: ['s', 'h'], 4: ['s', 'h', 'd', 'c'] };
+
+export const rankOf = (card) => (card % 13) + 1;
+export const suitOf = (g, card) => SUITS[g.suits][Math.floor(card / 13) % g.suits];
+
+function random(seed) {
+  let t = seed;
+  return () => {
+    t = (t + 0x6d2b79f5) | 0;
+    let x = Math.imul(t ^ (t >>> 15), 1 | t);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function deal(seed, suits, hints = 3) {
+  const rnd = random(seed);
+  const deck = Array.from({ length: 104 }, (_, i) => i);
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const cols = [];
+  for (let c = 0; c < 10; c++) cols.push(deck.splice(0, c < 4 ? 6 : 5));
+  return {
+    suits, cols, down: cols.map((col) => col.length - 1), stock: deck, done: [],
+    pts: 0, base: 0, moves: 0, undos: 0, hints,
+    undone: false,  // an undo was used since the last completed run
+    last: null,     // move number of the last completed run
+    paid: 0,        // hints already paid out for completed runs
+    n: {},          // how many times each bonus was earned
+    cleared: [],    // columns that already paid the empty-column bonus
+    awards: [],     // what the latest move earned
+  };
+}
+
+export const isWon = (g) => g.done.length === 8;
+
+// Index of the topmost card that can be picked up from a column.
+export function head(g, c) {
+  const col = g.cols[c];
+  let i = col.length - 1;
+  while (i > g.down[c] && suitOf(g, col[i - 1]) === suitOf(g, col[i]) && rankOf(col[i - 1]) === rankOf(col[i]) + 1) i--;
+  return i;
+}
+
+export function legal(g, from, i, to) {
+  if (from === to || i < 0 || i >= g.cols[from].length || i < head(g, from)) return false;
+  const target = g.cols[to];
+  return !target.length || rankOf(target[target.length - 1]) === rankOf(g.cols[from][i]) + 1;
+}
+
+const tally = (g) => { g.pts = Math.max(0, g.base - POINTS.undo * g.undos); };
+
+function award(g, kind) {
+  g.base += POINTS[kind];
+  g.n[kind] = (g.n[kind] || 0) + 1;
+  tally(g);
+  g.awards.push(kind);
+}
+
+function settle(g, c) {
+  const size = g.cols[c].length;
+  if (!size) {
+    if (!g.cleared.includes(c)) { g.cleared.push(c); award(g, 'empty'); }
+  } else if (g.down[c] === size) {
+    g.down[c]--;
+    award(g, 'turned');
+  }
+}
+
+function collectRun(g, c) {
+  const col = g.cols[c];
+  const k = col.length - 13;
+  if (k < 0 || head(g, c) > k || rankOf(col[k]) !== 13) return;
+  g.done.push(col.splice(k, 13));
+  award(g, 'run');
+  if (!g.undone) award(g, 'clean');
+  g.undone = false;
+  if (g.last !== null && g.moves - g.last <= PAIR_MOVES) award(g, 'pair');
+  g.last = g.moves;
+  const due = Math.floor(g.done.length / 2);
+  if (due > g.paid) {
+    g.paid = due;
+    if (g.hints < MAX_HINTS) { g.hints++; g.awards.push('hint'); }
+  }
+  settle(g, c);
+}
+
+const copy = (g) => JSON.parse(JSON.stringify(g));
+
+export function move(g0, from, i, to) {
+  const g = copy(g0);
+  g.awards = [];
+  g.moves++;
+  g.cols[to].push(...g.cols[from].splice(i));
+  settle(g, from);
+  collectRun(g, to);
+  return g;
+}
+
+export const canDealRow = (g) => g.stock.length > 0 && g.cols.every((col) => col.length);
+
+export function dealRow(g0) {
+  const g = copy(g0);
+  g.awards = [];
+  g.moves++;
+  g.stock.splice(0, 10).forEach((card, c) => g.cols[c].push(card));
+  g.cols.forEach((_, c) => collectRun(g, c));
+  return g;
+}
+
+// Going back never refunds hints, and never lets a run pay its hint twice.
+export function undo(g, previous) {
+  const p = copy(previous);
+  p.undos = g.undos + 1;
+  p.hints = g.hints;
+  p.paid = g.paid;
+  p.undone = true;
+  p.awards = [];
+  tally(p);
+  return p;
+}
+
+// Best move by simple priorities, `{ stock: true }` to deal a row, or null.
+export function findHint(g) {
+  let best = null;
+  g.cols.forEach((col, from) => {
+    if (!col.length) return;
+    const i = head(g, from);
+    const card = col[i];
+    const turns = i > 0 && i === g.down[from];
+    const empties = i === 0;
+    const stacked = i > 0 && !turns && rankOf(col[i - 1]) === rankOf(card) + 1;
+    g.cols.forEach((target, to) => {
+      if (!legal(g, from, i, to)) return;
+      const onto = target.length ? target[target.length - 1] : null;
+      const join = onto !== null && suitOf(g, onto) === suitOf(g, card);
+      if (onto === null && empties) return;
+      if (!join && stacked) return;
+      if (onto === null && !g.stock.length && !turns) return;
+      const full = join && rankOf(col[col.length - 1]) === 1 && rankOf(target[head(g, to)]) === 13;
+      const value = (join ? 100 + (col.length - i) : onto !== null ? 20 : 2) + (turns ? 40 : 0) + (empties ? 30 : 0) + (full ? 100 : 0);
+      const why = full ? 'It completes a run.' : turns ? 'It turns over a hidden card.' : empties ? 'It clears the column.'
+        : join ? 'It builds a longer run.' : 'It frees the card below.';
+      if (!best || value > best.value) best = { value, from, i, to, why };
+    });
+  });
+  return best || (canDealRow(g) ? { stock: true, why: 'Nothing useful is left on the table.' } : null);
+}
