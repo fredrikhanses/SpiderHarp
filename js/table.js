@@ -1,7 +1,8 @@
 // The card table. All 104 cards stay in the page and glide between places.
 import * as E from './engine.js';
-import { BONUS_NAMES, fmt } from './progress.js';
+import { fmt } from './progress.js';
 import { cardFace, cardName, icon, isRed, suit, RANKS } from './art.js';
+import { T } from './i18n.js';
 
 const TOP = 20;            // space above the columns
 const EDGE = 32;           // screen pixels kept free at each side, clear of the system's back swipe
@@ -20,15 +21,15 @@ export function createTable({ screen, play }) {
   let settleTimer = 0;
 
   function mount() {
-    screen.innerHTML = `<header class="table-head"><div class="left"><button class="square" data-act="home" aria-label="Leave table">${icon('back', 22)}</button>
+    screen.innerHTML = `<header class="table-head"><div class="left"><button class="square" data-act="home" aria-label="${T.t.leave}">${icon('back', 22)}</button>
         <div class="lvl-card serif"></div><div class="lvl"><span></span><div class="bar"><i></i></div></div></div>
-        <div class="score"><span class="serif"></span>points</div>
-        <div class="right"><span><b class="moves"></b> moves</span><button class="btn line small" data-act="newDeal">New deal</button></div></header>
+        <div class="score"><span class="serif"></span>${T.t.points}</div>
+        <div class="right"><span><b class="moves"></b> ${T.t.moves}</span><button class="btn line small" data-act="newDeal">${T.t.newDeal}</button></div></header>
       <div class="board"></div>
       <div class="notice" aria-live="polite"></div>
-      <footer class="dock"><button class="btn line" data-act="undo">${icon('undo', 24)}Undo</button><div class="runs" role="img"></div>
-        <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>Deal<br>a row</span></button>
-        <button class="btn gold" data-act="hint">Hint<span class="coin"></span></button></div></footer>`;
+      <footer class="dock"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button><div class="runs" role="img"></div>
+        <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>${T.t.dealRow}</span></button>
+        <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></footer>`;
     const q = (s) => screen.querySelector(s);
     el = {
       board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'),
@@ -93,27 +94,27 @@ export function createTable({ screen, play }) {
     el.pts.textContent = fmt(g.pts);
     el.moves.textContent = g.moves;
     el.hints.textContent = g.hints;
-    el.lvl.textContent = 'Level ' + view.level;
+    el.lvl.textContent = T.t.level(view.level);
     el.lvlBar.style.width = view.levelPct + '%';
     el.lvlCard.innerHTML = RANKS[view.level - 1] + suit('s', 16);
 
-    el.runs.setAttribute('aria-label', g.done.length + ' of 8 runs complete');
+    el.runs.setAttribute('aria-label', T.t.runsDone(g.done.length));
     el.runs.innerHTML = Array.from({ length: 8 }, (_, i) => {
       if (!g.done[i]) return '<div class="run"></div>';
       const s = E.suitOf(g, g.done[i][0]);
       return `<div class="run on serif" style="color:${isRed(s) ? 'var(--card-red)' : 'var(--ink)'}">K${suit(s, 20)}</div>`;
     }).join('');
     const rows = g.stock.length / 10;
-    el.stock.setAttribute('aria-label', `Deal a row, ${rows} left`);
+    el.stock.setAttribute('aria-label', T.t.rowsLeft(rows));
     el.stock.classList.toggle('target', !!hint?.stock);
     el.pile.style.width = RUN_CARD + Math.max(0, rows - 1) * 9 + 'px';
     el.pile.innerHTML = Array.from({ length: rows }, (_, i) => `<i class="backdrop" style="left:${i * 9}px"></i>`).join('');
 
-    if (won) el.notice.innerHTML = '<button class="btn gold" data-act="score">See your score</button>';
-    else if (hint) el.notice.innerHTML = `<div class="hint"><span><b>${view.hintText}</b> ${hint.why}</span><button data-act="doHint">Make this move</button></div>`;
+    if (won) el.notice.innerHTML = `<button class="btn gold" data-act="score">${T.t.seeScore}</button>`;
+    else if (hint) el.notice.innerHTML = `<div class="hint"><span><b>${view.hintText}</b> ${T.t.why[hint.why]}</span><button data-act="doHint">${T.t.makeMove}</button></div>`;
     else if (!msg && g.awards?.length) {
       el.notice.innerHTML = awardChips(g.awards);
-    } else el.notice.textContent = msg || 'Drag a card, or tap it and then tap a column.';
+    } else el.notice.textContent = T.t.msg[msg || 'start'];
 
     drawCards(anim);
   }
@@ -122,7 +123,7 @@ export function createTable({ screen, play }) {
   function awardChips(awards) {
     return [...new Set(awards)].map((kind, i) => {
       const n = awards.filter((a) => a === kind).length;
-      return `<div class="chip" style="animation-delay:${i * 60}ms"><span class="serif">+${(E.POINTS[kind] || 1) * n}</span>${BONUS_NAMES[kind]}</div>`;
+      return `<div class="chip" style="animation-delay:${i * 60}ms"><span class="serif">+${(E.POINTS[kind] || 1) * n}</span>${T.t.bonus[kind]}</div>`;
     }).join('');
   }
 
@@ -180,13 +181,13 @@ export function createTable({ screen, play }) {
         classList.remove('held');
         card.c = c; card.i = i;
         card.node.setAttribute('aria-hidden', !up);
-        card.node.setAttribute('aria-label', up ? `${cardName(g, id)}, column ${c + 1}` : '');
+        card.node.setAttribute('aria-label', up ? T.t.inColumn(cardName(g, id), c + 1) : '');
         card.node.setAttribute('aria-pressed', !!picked);
         place(card, { x: colX(c), y: ys[i] - (source || picked ? 6 : 0), z: i + 1, delay, anim: glide });
       });
       el.slots[c].style.transform = `translate(${colX(c)}px, ${TOP}px)`;
       el.slots[c].classList.toggle('target', !!hint && hint.to === c && !col.length);
-      el.slots[c].setAttribute('aria-label', `Column ${c + 1}, empty`);
+      el.slots[c].setAttribute('aria-label', T.t.emptyColumn(c + 1));
       el.slots[c].setAttribute('aria-hidden', col.length > 0);
     });
     g.stock.forEach((id) => park(cards[id], { ...stockAt, z: 0, anim: glide }));

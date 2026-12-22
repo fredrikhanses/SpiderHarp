@@ -1,5 +1,6 @@
 // Suit shapes, icons and card backs.
 import { rankOf, suitOf } from './engine.js';
+import { T } from './i18n.js';
 
 export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SUIT_PATHS = {
@@ -19,10 +20,9 @@ const ICONS = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
 };
-const SUIT_NAMES = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
 
 export const isRed = (s) => s === 'h' || s === 'd';
-export const cardName = (g, card) => `${{ 1: 'ace', 11: 'jack', 12: 'queen', 13: 'king' }[rankOf(card)] || rankOf(card)} of ${SUIT_NAMES[suitOf(g, card)]}`;
+export const cardName = (g, card) => T.t.card(rankOf(card), T.t.suits[suitOf(g, card)]);
 
 export const icon = (name, size, width = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;

@@ -133,6 +133,7 @@ export function undo(g, previous) {
 }
 
 // Best move by simple priorities, `{ stock: true }` to deal a row, or null.
+// `why` names a reason in i18n.js.
 export function findHint(g) {
   let best = null;
   g.cols.forEach((col, from) => {
@@ -151,10 +152,9 @@ export function findHint(g) {
       if (onto === null && !g.stock.length && !turns) return;
       const full = join && rankOf(col[col.length - 1]) === 1 && rankOf(target[head(g, to)]) === 13;
       const value = (join ? 100 + (col.length - i) : onto !== null ? 20 : 2) + (turns ? 40 : 0) + (empties ? 30 : 0) + (full ? 100 : 0);
-      const why = full ? 'It completes a run.' : turns ? 'It turns over a hidden card.' : empties ? 'It clears the column.'
-        : join ? 'It builds a longer run.' : 'It frees the card below.';
+      const why = full ? 'completes' : turns ? 'turns' : empties ? 'clears' : join ? 'builds' : 'frees';
       if (!best || value > best.value) best = { value, from, i, to, why };
     });
   });
-  return best || (canDealRow(g) ? { stock: true, why: 'Nothing useful is left on the table.' } : null);
+  return best || (canDealRow(g) ? { stock: true, why: 'row' } : null);
 }

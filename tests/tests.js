@@ -1,5 +1,6 @@
 import * as E from '../js/engine.js';
 import * as P from '../js/progress.js';
+import { LANGUAGES, setLanguage } from '../js/i18n.js';
 
 const log = document.getElementById('log');
 let failed = 0, passed = 0;
@@ -124,6 +125,19 @@ test('the daily streak grows, pays once a day and lapses', () => {
 test('day numbers follow the calendar', () => {
   eq(P.dayNumber(new Date(2027, 0, 1, 0, 5)) - P.dayNumber(new Date(2026, 11, 31, 23, 55)), 1);
   eq(P.dailySeed(new Date(2026, 11, 22)), 20261222);
+});
+
+test('Swedish has every text that English has', () => {
+  const shape = (x) => (typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x);
+  eq(shape(LANGUAGES.sv), shape(LANGUAGES.en), 'Swedish');
+});
+test('the score sheet follows the language', () => {
+  setLanguage('sv');
+  try {
+    const { result } = P.finish(P.newPlayer(), won(), { suits: 2 }, true);
+    eq([result.rows[0][0], result.rows.at(-1), result.total.replace(/\s/g, ' ')], ['Klara sviter', ['2 färger', result.rows.at(-1)[1], result.total], '1 566']);
+    eq(result.rows.at(-1)[1].endsWith('\u00d7 1,5'), true, 'Swedish decimal comma');
+  } finally { setLanguage('en'); }
 });
 
 const line = failed ? `${failed} failed, ${passed} passed` : `All ${passed} tests passed`;

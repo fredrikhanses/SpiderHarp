@@ -9,6 +9,7 @@ Spider solitaire for tablets, in landscape and portrait.
 - Thirteen levels, from the ace to the king of spades, that unlock harder deals, tables and card backs
 - Hints that explain themselves, earned by playing
 - Drag, or tap a card and then a column. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row
+- In English and Swedish. It follows the device's language until you pick one with the EN / SV switch on the home page
 - Progress and the current game are saved on the device. Add it to the home screen to play full screen and offline
 
 ## Running it locally
@@ -27,6 +28,7 @@ Then go to http://localhost:8000. The tests run in the browser at http://localho
 | `js/progress.js` | Levels, unlocks, daily streak and the score sheet |
 | `js/table.js` | The card table: layout, animation, drag, tap and keyboard |
 | `js/art.js` | Suits, card faces and card backs |
+| `js/i18n.js` | All texts, in English and Swedish |
 | `js/app.js` | Pages, saving and wiring |
 
 The fonts, Besley and Libre Franklin, are under the SIL Open Font License (`fonts/OFL.txt`).

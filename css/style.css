@@ -39,6 +39,9 @@ h1 { font-size: 32px; }
 .home-head { height: 92px; flex-shrink: 0; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; }
 .home-head h1 { font-size: 38px; line-height: 1; }
 .home-head nav { display: flex; align-items: center; gap: 12px; }
+.langs { display: flex; margin-right: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.langs button { width: 48px; height: 46px; border-radius: 9px; font-size: 16px; font-weight: 700; }
+.langs [aria-pressed=true] { background: var(--paper); color: var(--ink); }
 .home-head .count { display: flex; align-items: center; gap: 10px; margin-right: 12px; font-weight: 600; }
 .home-head .coin { min-width: 36px; height: 36px; }
 .home-body { flex: 1 1 0; min-height: 0; padding: 4px 32px 24px; display: flex; gap: 32px; }
@@ -224,6 +227,10 @@ tbody tr:last-child > * { border-bottom: 0; }
 
 /* Portrait */
 .port h1 { font-size: 32px; }
+.port .home-head nav { gap: 10px; }
+.port .home-head .count, .port .langs { margin-right: 4px; }
+.port .home-head .btn { padding: 0 14px; }
+.port .langs button { width: 42px; }
 .port .home-body { flex-direction: column; gap: 24px; }
 .port .modes { max-height: 480px; }
 .port .daily { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }

@@ -1,0 +1,139 @@
+// Every text in the game, in English and Swedish.
+// Entries are plain text, lists, or functions that fill in numbers and names.
+
+const en = {
+  locale: 'en-US', dateLocale: 'en-GB',
+  // cards
+  suits: { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' },
+  card: (r, suit) => `${{ 1: 'ace', 11: 'jack', 12: 'queen', 13: 'king' }[r] || r} of ${suit}`,
+  levelCard: (r) => `${['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'][r - 1]} of spades`,
+  suitCount: (n) => (n === 1 ? '1 suit' : `${n} suits`),
+  // shared
+  points: 'points', level: (n) => `Level ${n}`, home: 'Home', backHome: 'Back to home', language: 'Language',
+  pointsPage: 'How points work', pointsLink: 'How points work', collection: 'Collection',
+  dealSuits: (suits) => `Deal ${suits}`, playDaily: 'Play daily deal',
+  goal: (need, level) => `of ${need} points to level ${level}`, goalTop: 'points at the top level',
+  // home
+  hints: 'hints', continueGame: 'Continue game', dailyPrefix: 'Daily deal, ', runsOf: (n) => `${n} of 8 runs`, pointCount: (n) => `${n} points`,
+  startNew: 'Start a new deal', opensAt: (n) => `Opens at level ${n}`,
+  modeNotes: { 1: 'Points as scored', 2: '1.5 times the points', 4: 'Double points' },
+  daily: 'Daily deal', continueDaily: 'Continue daily deal',
+  dailyDone: "Today's deal is won. Come back tomorrow to keep your streak going.",
+  dailyFirst: 'Win today to start a streak.', dailyNext: (n) => `Win today to make it ${n} days in a row.`,
+  dailyReward: (n) => `That adds <b>${n} points</b> and <b>1 hint</b>.`,
+  rewards: ['One suit', 'Extra hint', 'Navy back', 'Burgundy table', 'Two suits', 'Extra hint', 'Amber back',
+    'Blue table', 'Extra hint', 'Black back', 'Walnut table', 'Four suits', 'Web back'],
+  // table
+  leave: 'Leave table', moves: 'moves', newDeal: 'New deal', undo: 'Undo', dealRow: 'Deal<br>a row', hint: 'Hint',
+  runsDone: (n) => `${n} of 8 runs complete`, rowsLeft: (n) => `Deal a row, ${n} left`,
+  inColumn: (card, c) => `${card}, column ${c}`, emptyColumn: (c) => `Column ${c}, empty`,
+  seeScore: 'See your score', makeMove: 'Make this move',
+  hintRow: 'Deal a new row.', hintOnto: (card, target) => `Move the ${card} onto the ${target}.`, hintEmpty: (card) => `Move the ${card} to the empty column.`,
+  why: {
+    completes: 'It completes a run.', turns: 'It turns over a hidden card.', clears: 'It clears the column.',
+    builds: 'It builds a longer run.', frees: 'It frees the card below.', row: 'Nothing useful is left on the table.',
+  },
+  msg: {
+    start: 'Drag a card, or tap it and then tap a column.', target: 'Now tap the column to move to.',
+    sequence: 'Only cards of one suit in order move together.', rank: 'That card needs to go on one rank higher.',
+    noMove: 'No good move found, so no hint was used. Try Undo or a new deal.', noHints: 'No hints left. Every second run you complete earns one.',
+    noUndo: 'Nothing to undo.', undone: 'Move undone. Undo costs 5 points.',
+    noRows: 'No rows left to deal.', fillEmpty: 'Fill the empty column before you deal.',
+  },
+  bonus: { turned: 'Card turned', empty: 'Empty column', run: 'Run complete', clean: 'Clean run', pair: 'Quick pair', hint: 'Hint' },
+  // end of a deal
+  askTitle: 'End this deal?', askText: (n) => `You keep the <b>${n} points</b> you scored. The suit multiplier and win bonuses only count when you win.`,
+  endDeal: 'End deal', keepPlaying: 'Keep playing',
+  won: 'You won the deal', ended: 'Deal ended', reached: (n) => `You reached level ${n}`,
+  colScore: 'Score', colCount: 'Count', colPoints: 'Points', total: 'Total',
+  sheet: { run: 'Runs completed', turned: 'Cards turned', clean: 'Clean runs, no undo', empty: 'Empty columns', pair: 'Quick pairs' },
+  sheetSaved: (n) => `Moves under ${n}`, sheetNothing: 'Nothing scored yet', dailyStreak: 'Daily streak', day: (n) => `Day ${n}`,
+  gainTable: ['Green table unlocked', 'Burgundy table unlocked', 'Blue table unlocked', 'Walnut table unlocked'],
+  gainBack: ['Red card back unlocked', 'Navy card back unlocked', 'Amber card back unlocked', 'Black card back unlocked', 'Web card back unlocked'],
+  gainSuits: (n) => `${n}-suit deals unlocked`, gainHints: (n) => (n === 1 ? 'Extra hint' : 'Extra hints'),
+  next: (reward, level) => `Next: ${reward} at level ${level}`, use: 'Use it', inUse: 'In use',
+  // collection
+  tables: 'Tables', backs: 'Card backs', tableNames: ['Green', 'Burgundy', 'Blue', 'Walnut'], backNames: ['Red', 'Navy', 'Amber', 'Black', 'Web'],
+  locked: (name, level) => `${name}, level ${level}`,
+  // how points work
+  whilePlaying: 'While you play', whenWinning: 'When you win', colBonus: 'Bonus', colHow: 'How you earn it', movesSaved: 'Moves saved',
+  how: {
+    turned: 'Uncover a face-down card.', empty: 'Clear a column for the first time.', run: 'Build king to ace in one suit.',
+    clean: 'Finish a run with no undo since the last one.', pair: (n) => `Finish two runs within ${n} moves.`, undo: 'Take back a move.',
+    saved: (n) => `For every move under ${n}.`, streak: 'For each day in a row, up to 7 days.',
+  },
+  harder: 'Harder deals pay more', harderText: 'This counts when you win. If you end a deal early, you keep the points you scored.',
+  earning: 'Earning hints', earn: ['You start with three.', 'For every second run you complete.', 'For each new level.', 'For winning the daily deal.'],
+  earnText: (n) => `You can hold up to ${n}. If there is no good move to show, your hint is not used.`,
+};
+
+const sv = {
+  locale: 'sv-SE', dateLocale: 'sv-SE',
+  suits: { s: 'spader', h: 'hjärter', d: 'ruter', c: 'klöver' },
+  card: (r, suit) => `${suit} ${{ 1: 'ess', 11: 'knekt', 12: 'dam', 13: 'kung' }[r] || r}`,
+  levelCard: (r) => `spader ${['ess', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'knekt', 'dam', 'kung'][r - 1]}`,
+  suitCount: (n) => (n === 1 ? '1 färg' : `${n} färger`),
+  points: 'poäng', level: (n) => `Nivå ${n}`, home: 'Hem', backHome: 'Tillbaka till startsidan', language: 'Språk',
+  pointsPage: 'Så fungerar poängen', pointsLink: 'Poängregler', collection: 'Samling',
+  dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
+  goal: (need, level) => `av ${need} poäng till nivå ${level}`, goalTop: 'poäng på högsta nivån',
+  hints: 'tips', continueGame: 'Fortsätt spelet', dailyPrefix: 'Dagens giv, ', runsOf: (n) => `${n} av 8 sviter`, pointCount: (n) => `${n} poäng`,
+  startNew: 'Börja en ny giv', opensAt: (n) => `Öppnas på nivå ${n}`,
+  modeNotes: { 1: 'Vanliga poäng', 2: '1,5 gånger poängen', 4: 'Dubbla poäng' },
+  daily: 'Dagens giv', continueDaily: 'Fortsätt dagens giv',
+  dailyDone: 'Du har vunnit dagens giv. Kom tillbaka i morgon för att hålla sviten vid liv.',
+  dailyFirst: 'Vinn i dag för att börja en daglig svit.', dailyNext: (n) => `Vinn i dag så blir det ${n} dagar i rad.`,
+  dailyReward: (n) => `Det ger <b>${n} poäng</b> och <b>1 tips</b>.`,
+  rewards: ['En färg', 'Extra tips', 'Blå baksida', 'Vinrött bord', 'Två färger', 'Extra tips', 'Brons\u00adbaksida',
+    'Blått bord', 'Extra tips', 'Svart baksida', 'Valnöts\u00adbord', 'Fyra färger', 'Nät\u00adbaksida'],
+  leave: 'Lämna bordet', moves: 'drag', newDeal: 'Ny giv', undo: 'Ångra', dealRow: 'Dela ut<br>en rad', hint: 'Tips',
+  runsDone: (n) => `${n} av 8 sviter klara`, rowsLeft: (n) => `Dela ut en rad, ${n} kvar`,
+  inColumn: (card, c) => `${card}, kolumn ${c}`, emptyColumn: (c) => `Kolumn ${c}, tom`,
+  seeScore: 'Se dina poäng', makeMove: 'Gör draget',
+  hintRow: 'Dela ut en ny rad.', hintOnto: (card, target) => `Flytta ${card} till ${target}.`, hintEmpty: (card) => `Flytta ${card} till den tomma kolumnen.`,
+  why: {
+    completes: 'Det gör en svit klar.', turns: 'Det vänder ett dolt kort.', clears: 'Det tömmer kolumnen.',
+    builds: 'Det bygger en längre svit.', frees: 'Det frigör kortet under.', row: 'Det finns inget bra drag kvar på bordet.',
+  },
+  msg: {
+    start: 'Dra ett kort, eller tryck på det och sedan på en kolumn.', target: 'Tryck på kolumnen du vill flytta till.',
+    sequence: 'Bara kort i samma färg och i ordning kan flyttas tillsammans.', rank: 'Kortet måste läggas på ett kort som är ett steg högre.',
+    noMove: 'Inget bra drag hittades, så inget tips användes. Ångra eller börja en ny giv.', noHints: 'Du har inga tips kvar. Du får ett för varannan svit du gör klar.',
+    noUndo: 'Det finns inget att ångra.', undone: 'Draget är ångrat. Det kostar 5 poäng.',
+    noRows: 'Det finns inga rader kvar att dela ut.', fillEmpty: 'Fyll den tomma kolumnen innan du delar ut.',
+  },
+  bonus: { turned: 'Vänt kort', empty: 'Tom kolumn', run: 'Klar svit', clean: 'Ren svit', pair: 'Snabbt par', hint: 'Tips' },
+  askTitle: 'Avsluta given?', askText: (n) => `Du behåller de <b>${n} poäng</b> du har fått. Multiplikatorn för färger och vinstbonusarna räknas bara om du vinner.`,
+  endDeal: 'Avsluta given', keepPlaying: 'Fortsätt spela',
+  won: 'Du vann given', ended: 'Given är avslutad', reached: (n) => `Du nådde nivå ${n}`,
+  colScore: 'Resultat', colCount: 'Antal', colPoints: 'Poäng', total: 'Totalt',
+  sheet: { run: 'Klara sviter', turned: 'Vända kort', clean: 'Rena sviter, utan ångra', empty: 'Tomma kolumner', pair: 'Snabba par' },
+  sheetSaved: (n) => `Drag under ${n}`, sheetNothing: 'Inga poäng än', dailyStreak: 'Daglig svit', day: (n) => `Dag ${n}`,
+  gainTable: ['Grönt bord upplåst', 'Vinrött bord upplåst', 'Blått bord upplåst', 'Valnötsbord upplåst'],
+  gainBack: ['Röd baksida upplåst', 'Blå baksida upplåst', 'Bronsbaksida upplåst', 'Svart baksida upplåst', 'Nätbaksida upplåst'],
+  gainSuits: (n) => `Givar med ${n} färger upplåsta`, gainHints: () => 'Extra tips',
+  next: (reward, level) => `Härnäst: ${reward} på nivå ${level}`, use: 'Använd', inUse: 'Används',
+  tables: 'Bord', backs: 'Baksidor', tableNames: ['Grönt', 'Vinrött', 'Blått', 'Valnöt'], backNames: ['Röd', 'Blå', 'Brons', 'Svart', 'Nät'],
+  locked: (name, level) => `${name}, nivå ${level}`,
+  whilePlaying: 'Medan du spelar', whenWinning: 'När du vinner', colBonus: 'Bonus', colHow: 'Så får du den', movesSaved: 'Sparade drag',
+  how: {
+    turned: 'Vänd upp ett dolt kort.', empty: 'Töm en kolumn för första gången.', run: 'Bygg från kung till ess i en färg.',
+    clean: 'Gör klar en svit utan att ha ångrat sedan den förra.', pair: (n) => `Gör klart två sviter inom ${n} drag.`, undo: 'Ta tillbaka ett drag.',
+    saved: (n) => `För varje drag under ${n}.`, streak: 'För varje dag i rad, upp till 7 dagar.',
+  },
+  harder: 'Svårare givar ger mer', harderText: 'Det här räknas när du vinner. Om du avslutar en giv i förtid behåller du de poäng du har fått.',
+  earning: 'Så får du tips', earn: ['Du börjar med tre.', 'För varannan svit du gör klar.', 'För varje ny nivå.', 'För att vinna dagens giv.'],
+  earnText: (n) => `Du kan ha högst ${n}. Om det inte finns något bra drag att visa används inget tips.`,
+};
+
+export const LANGUAGES = { en, sv };
+export const LANGUAGE_NAMES = { en: 'English', sv: 'Svenska' };
+
+// The texts in use. Read it as T.t.home, so a change of language shows everywhere.
+export const T = { lang: 'en', t: en };
+export function setLanguage(lang) {
+  T.lang = LANGUAGES[lang] ? lang : 'en';
+  T.t = LANGUAGES[T.lang];
+}
+// Swedish on a Swedish device, English everywhere else, until the player chooses.
+export const deviceLanguage = () => (/^sv\b/i.test(navigator.language || '') ? 'sv' : 'en');
