@@ -112,7 +112,11 @@ export function createTable({ screen, play }) {
 
     if (won) el.notice.innerHTML = `<button class="btn gold" data-act="score">${T.t.seeScore}</button>`;
     else if (hint) el.notice.innerHTML = `<div class="hint"><span><b>${view.hintText}</b> ${T.t.why[hint.why]}</span><button data-act="doHint">${T.t.makeMove}</button></div>`;
-    else if (!msg && g.awards?.length) {
+    else if (view.cheating || view.stuck) {
+      const cost = fmt(E.cheatCost(g));
+      el.notice.innerHTML = `<div class="hint"><span>${msg ? T.t.msg[msg] : view.cheating ? T.t.cheatHow(cost) : `<b>${T.t.stuck}</b> ${T.t.stuckHow}`}</span>
+        <button data-act="cheat">${view.cheating ? T.t.cheatStop : T.t.cheatFor(cost)}</button></div>`;
+    } else if (!msg && g.awards?.length) {
       el.notice.innerHTML = awardChips(g.awards);
     } else el.notice.textContent = T.t.msg[msg || 'start'];
 
@@ -123,7 +127,8 @@ export function createTable({ screen, play }) {
   function awardChips(awards) {
     return [...new Set(awards)].map((kind, i) => {
       const n = awards.filter((a) => a === kind).length;
-      return `<div class="chip" style="animation-delay:${i * 60}ms"><span class="serif">+${(E.POINTS[kind] || 1) * n}</span>${T.t.bonus[kind]}</div>`;
+      const points = kind === 'cheat' ? fmt(-E.CHEAT_STEP * view.game.cheats) : '+' + (E.POINTS[kind] || 1) * n;
+      return `<div class="chip" style="animation-delay:${i * 60}ms"><span class="serif">${points}</span>${T.t.bonus[kind]}</div>`;
     }).join('');
   }
 
@@ -265,6 +270,7 @@ export function createTable({ screen, play }) {
     const x = colX(d.c) + d.dx;
     const near = Array.from({ length: 10 }, (_, c) => c).sort((a, b) => Math.abs(colX(a) - x) - Math.abs(colX(b) - x));
     if (near[0] === d.c) return null;
+    if (view.cheating) return near[0];
     return near.find((c) => Math.abs(colX(c) - x) < geo.cw && E.legal(view.game, d.c, d.i, c)) ?? near[0];
   }
 

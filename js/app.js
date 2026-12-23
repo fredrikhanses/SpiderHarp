@@ -17,7 +17,7 @@ const S = {
   lang: null,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   // this visit only
-  screen: 'home', suit: null, sel: null, msg: '', asking: null, result: null, next: null,
+  screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
 const SAVED = ['lang', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
@@ -56,34 +56,38 @@ function begin(next) {
   const m = next.daily ? dailyMode() : next;
   const seed = m.daily ? P.dailySeed(new Date()) : Math.floor(Math.random() * 1e9);
   const game = E.deal(seed, m.suits, S.live ? S.game.hints : S.player.bank);
-  set({ game, mode: m, live: true, past: [], sel: null, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
+  set({ game, mode: m, live: true, past: [], sel: null, cheat: false, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
 }
 function finish(won, next) {
   if (!S.live) return;
   const { player, result } = P.finish(S.player, S.game, S.mode, won);
   set({
-    player, result, live: false, game: null, past: [], hint: null, hintPaid: false, sel: null, msg: '', asking: null, screen: 'result',
+    player, result, live: false, game: null, past: [], hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
     next: next || (S.mode.daily && !won ? { daily: true } : mode(S.mode.suits)),
   });
 }
 function go(game, anim = 'move') {
   const { awards, ...before } = S.game;
-  set({ game, past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, hint: null, hintPaid: false, msg: '' }, anim);
+  set({ game, past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, cheat: false, hint: null, hintPaid: false, msg: '' }, anim);
 }
 const showHint = (h) => go(h.stock ? E.dealRow(S.game) : E.move(S.game, h.from, h.i, h.to));
+
+// While cheating any column will do. A move the rules allow is still free.
+const canPut = (c, i, to) => E.legal(S.game, c, i, to) || (S.cheat && E.canCheat(S.game, c, i, to));
+const put = (c, i, to) => go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to));
 
 const play = {
   // Tap a card to pick it up, then a column to put it down. i is null for an empty column.
   tap(c, i) {
     const { game: g, sel } = S;
-    if (sel && sel.c !== c && E.legal(g, sel.c, sel.i, c)) return go(E.move(g, sel.c, sel.i, c));
+    if (sel && sel.c !== c && canPut(sel.c, sel.i, c)) return put(sel.c, sel.i, c);
     if (sel && sel.c === c) return set({ sel: null, msg: '' });
     if (i === null || i < g.down[c]) return sel ? set({ sel: null, msg: '' }) : undefined;
     if (i < E.head(g, c)) return set({ sel: null, hint: null, msg: 'sequence' });
     set({ sel: { c, i }, hint: null, msg: 'target' });
   },
   drop(c, i, to) {
-    if (to !== null && E.legal(S.game, c, i, to)) return go(E.move(S.game, c, i, to));
+    if (to !== null && canPut(c, i, to)) return put(c, i, to);
     set({ sel: null, msg: to === null ? '' : 'rank' }, 'move');
   },
   hint() {
@@ -100,7 +104,7 @@ const play = {
     if (!S.past.length) return set({ msg: 'noUndo' });
     set({
       game: E.undo(S.game, S.past[S.past.length - 1]), past: S.past.slice(0, -1),
-      sel: null, hint: null, hintPaid: false, msg: 'undone',
+      sel: null, cheat: false, hint: null, hintPaid: false, msg: 'undone',
     }, 'move');
   },
   row() {
@@ -108,11 +112,16 @@ const play = {
     if (!E.canDealRow(g)) return set({ msg: 'noRows' });
     go(E.dealRow(g), 'row');
   },
-  cancel() { if (S.sel || S.hint) set({ sel: null, hint: null, msg: '' }); },
+  // Turns cheating on or off. It is paid for when the cards land.
+  cheat() {
+    if (S.cheat) return set({ cheat: false, sel: null, msg: '' });
+    if (E.isStuck(S.game)) set({ cheat: true, msg: S.sel ? 'target' : '' });
+  },
+  cancel() { if (S.sel || S.hint || S.cheat) set({ sel: null, cheat: false, hint: null, msg: '' }); },
 };
 
 const actions = {
-  home: () => set({ screen: 'home', suit: null, sel: null }),
+  home: () => set({ screen: 'home', suit: null, sel: null, cheat: false }),
   table: () => set({ screen: 'table' }),
   points: () => set({ screen: 'points' }),
   collection: () => set({ screen: 'collection', suit: null }),
@@ -128,7 +137,7 @@ const actions = {
   keep: () => set({ asking: null, screen: 'table' }),
   score: () => finish(true),
   again: () => begin(S.next),
-  undo: play.undo, hint: play.hint, doHint: play.doHint, row: play.row,
+  undo: play.undo, hint: play.hint, doHint: play.doHint, row: play.row, cheat: play.cheat,
 };
 
 const dailyLive = () => S.live && S.mode.daily && S.mode.day === today();
@@ -246,7 +255,8 @@ function pointsPage() {
         [t.bonus.run, t.how.run, '+' + N.run],
         [t.bonus.clean, t.how.clean, '+' + N.clean],
         [t.bonus.pair, t.how.pair(E.PAIR_MOVES), '+' + N.pair],
-        [t.undo, t.how.undo, '\u2212' + N.undo]])}</div>
+        [t.undo, t.how.undo, '\u2212' + N.undo],
+        [t.cheat, t.how.cheat(E.CHEAT_STEP), '\u2212' + E.CHEAT_STEP]])}</div>
       <div><h2 class="title">${t.whenWinning}</h2>${table([
         [t.movesSaved, t.how.saved(E.PAR_MOVES), '+' + N.saved],
         [t.dailyStreak, t.how.streak, '+' + N.streak]])}</div></section>
@@ -291,6 +301,7 @@ function render(anim) {
     if (shown !== 'table') table.mount();
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
+      cheating: S.cheat, stuck: E.isStuck(S.game),
       level: p.level, levelPct: levelPct(),
     }, anim || (shown === 'table' ? 'settle' : null));
   } else {
@@ -308,7 +319,7 @@ function render(anim) {
     if (asked) {
       beforeDialog = document.activeElement;
       dialog.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ask-title"><div><h2 class="title" id="ask-title">${T.t.askTitle}</h2>
-        <p>${T.t.askText(P.fmt(S.game.pts))}</p>
+        <p>${T.t.askText(P.fmt(Math.max(0, S.game.pts)))}</p>
         <div class="next">${btn('end', 'btn outline', T.t.endDeal)}${btn('keep', 'btn red', T.t.keepPlaying)}</div></div></div>`;
       dialog.querySelector('[data-act=keep]').focus();
     } else {
@@ -343,6 +354,7 @@ addEventListener('keydown', (e) => {
   if (key === 'u') play.undo();
   else if (key === 'h') play.hint();
   else if (key === 'd') play.row();
+  else if (key === 'c') play.cheat();
   else if (key === 'escape') play.cancel();
 });
 // The date may have changed while the tablet was asleep.

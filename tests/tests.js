@@ -88,6 +88,34 @@ test('rows can be dealt onto empty columns until the stock runs out', () => {
   eq([E.canDealRow(gap), E.canDealRow(after)], [true, false]);
   eq(E.findHint(game([[], [S(9)]], { stock: gap.stock })) !== null, true, 'a hint with an empty column');
 });
+test('stuck means no rows and no good moves', () => {
+  const stuck = game([[S(7)], [H(7)]]);
+  stuck.cols = stuck.cols.map((_, c) => [S(7, c % 4)]);
+  eq([E.isStuck(stuck), E.isStuck({ ...stuck, stock: Array(10).fill(S(3)) }), E.isStuck({ ...stuck, done: Array(8).fill([]) })], [true, false, false]);
+  eq(E.isStuck(game([[S(7)], [S(8)]])), false, 'with a good move');
+});
+test('a cheat breaks the rank rule, costs more each time and can leave a debt', () => {
+  const g = game([[H(3), S(7)], [H(2)], [H(12), S(5), S(4)]], { down: [1, 0, 1] });
+  eq([E.legal(g, 0, 1, 1), E.canCheat(g, 0, 1, 1), E.canCheat(g, 0, 0, 1), E.canCheat(g, 0, 1, 0)], [false, true, false, false]);
+  const a = E.cheat(g, 0, 1, 1);
+  eq([a.cols[1], a.down[0], a.awards, a.pts, a.undone, E.cheatCost(a)], [[H(2), S(7)], 0, ['cheat', 'turned'], -195, true, 400]);
+  const b = E.cheat(a, 2, 1, 1);
+  eq([b.cols[1].length, b.pts, b.fees], [4, -590, 600]);
+  const back = E.undo(b, a);
+  eq([back.pts, back.cheats, back.fees], [-600, 2, 600], 'after an undo');
+});
+test('games saved before cheats can cheat', () => {
+  const { cheats, fees, ...old } = game([[S(7)], [H(2)]], { base: 300, pts: 300 });
+  const g = E.cheat(old, 0, 0, 1);
+  eq([g.pts, g.cheats, E.undo(E.move(old, 0, 0, 1), old).pts], [125, 1, 295]);
+  eq(P.finish(P.newPlayer(), old, { suits: 1 }, false).result.total, '300');
+});
+test('cheats are on the score sheet, and a debt never costs earlier points', () => {
+  const rows = (g, win) => { const { player, result } = P.finish({ ...P.newPlayer(), xp: 700 }, g, { suits: 2, daily: true, day: 9 }, win); return [result.rows.slice(-3).map((r) => r[2]), result.total, player.xp, player.streak]; };
+  eq(rows(won({ pts: 390, fees: 600, cheats: 2, undos: 2, moves: 200 }), false), [['200', '\u221210', '\u2212600'], '390', 1090, 0]);
+  eq(rows(won({ base: 100, pts: -500, fees: 600, cheats: 2, moves: 200, n: { run: 1 } }), false), [['100', '\u2212600', '+500'], '0', 700, 0]);
+  eq(rows(won({ pts: 400, fees: 600, cheats: 2, moves: 200 }), true), [['\u2212600', '600', '+50'], '650', 1350, 1], 'a cheated daily win');
+});
 test('hints are always playable and playing them always ends', () => {
   for (let seed = 1; seed <= 150; seed++) {
     let g = E.deal(seed, [1, 2, 4][seed % 3]), h, n = 0;

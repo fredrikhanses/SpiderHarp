@@ -6,6 +6,7 @@
 export const POINTS = { turned: 5, empty: 25, run: 100, clean: 50, pair: 75, undo: 5, saved: 2, streak: 50 };
 export const PAR_MOVES = 150;
 export const PAIR_MOVES = 12;
+export const CHEAT_STEP = 200;  // the first cheat in a deal costs this, the second twice as much, and so on
 
 const SUITS = { 1: ['s'], 2: ['s', 'h'], 4: ['s', 'h', 'd', 'c'] };
 
@@ -33,8 +34,8 @@ export function deal(seed, suits, hints = 3) {
   for (let c = 0; c < 10; c++) cols.push(deck.splice(0, c < 4 ? 6 : 5));
   return {
     suits, cols, down: cols.map((col) => col.length - 1), stock: deck, done: [],
-    pts: 0, base: 0, moves: 0, undos: 0, hints,
-    undone: false,  // an undo was used since the last completed run
+    pts: 0, base: 0, moves: 0, undos: 0, cheats: 0, fees: 0, hints,
+    undone: false,  // an undo or a cheat was used since the last completed run
     last: null,     // move number of the last completed run
     paid: 0,        // hints already paid out for completed runs
     n: {},          // how many times each bonus was earned
@@ -59,7 +60,9 @@ export function legal(g, from, i, to) {
   return !target.length || rankOf(target[target.length - 1]) === rankOf(g.cols[from][i]) + 1;
 }
 
-const tally = (g) => { g.pts = Math.max(0, g.base - POINTS.undo * g.undos); };
+// Undos stop at zero points. Cheats can leave a debt to earn back.
+// Games saved before cheats existed have no fees.
+const tally = (g) => { g.pts = Math.max(0, g.base - POINTS.undo * g.undos) - (g.fees || 0); };
 
 function award(g, kind) {
   g.base += POINTS[kind];
@@ -109,6 +112,25 @@ export function move(g0, from, i, to) {
   return g;
 }
 
+// Out of rows and good moves. Clever moves or an undo may still save the game.
+export const isStuck = (g) => !isWon(g) && !g.stock.length && !findHint(g);
+export const cheatCost = (g) => CHEAT_STEP * ((g.cheats || 0) + 1);
+// A cheat takes any cards that could be picked up to any other column.
+export const canCheat = (g, from, i, to) => from !== to && i >= head(g, from) && i < g.cols[from].length;
+
+export function cheat(g0, from, i, to) {
+  const g = copy(g0);
+  g.fees = (g.fees || 0) + cheatCost(g);
+  g.cheats = (g.cheats || 0) + 1;
+  g.undone = true;
+  g.awards = ['cheat'];
+  g.moves++;
+  g.cols[to].push(...g.cols[from].splice(i));
+  tally(g);
+  settle(g, from);
+  return g;
+}
+
 // A row can be dealt at any time, even onto empty columns.
 export const canDealRow = (g) => g.stock.length > 0;
 
@@ -121,11 +143,13 @@ export function dealRow(g0) {
   return g;
 }
 
-// Going back never refunds hints, and never lets a run pay its hint twice.
+// Going back never refunds hints or cheats, and never lets a run pay its hint twice.
 export function undo(g, previous) {
   const p = copy(previous);
   p.undos = g.undos + 1;
   p.hints = g.hints;
+  p.cheats = g.cheats;
+  p.fees = g.fees;
   p.paid = g.paid;
   p.undone = true;
   p.awards = [];

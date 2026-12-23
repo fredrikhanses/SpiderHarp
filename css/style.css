@@ -206,7 +206,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .points h2 { font-size: 24px; margin-bottom: 10px; }
 .points .sheet { flex: 1 1 0; padding: 24px 32px; }
 .points thead th { padding-bottom: 6px; font-size: 14px; }
-.points tbody > * > * { padding: 16px 0; vertical-align: top; }
+.points tbody > * > * { padding: 12px 0; vertical-align: top; }
 .points th:nth-child(1) { width: 27%; }
 .points tbody th { font-weight: 700; }
 .points td { font-size: 16px; line-height: 1.4; font-weight: 400; color: var(--ink-soft); }
@@ -266,7 +266,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .port .backs .item { font-size: 15px; }
 .port .back { width: 136px; height: 190px; }
 .port .points { flex-direction: column; gap: 28px; }
-.port .points tbody > * > * { padding: 11px 0; }
+.port .points tbody > * > * { padding: 9px 0; }
 .port .points aside { width: auto; flex-direction: row; }
 .port .points aside > * { flex: 1 1 0; }
 

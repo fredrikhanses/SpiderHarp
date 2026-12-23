@@ -65,10 +65,14 @@ export function finish(player, g, mode, won) {
     .map((kind) => [t.sheet[kind], `${g.n[kind]} \u00d7 ${POINTS[kind]}`, fmt(g.n[kind] * POINTS[kind])]);
   const saved = won ? Math.max(0, PAR_MOVES - g.moves) : 0;
   if (saved) rows.push([t.sheetSaved(PAR_MOVES), `${saved} \u00d7 ${POINTS.saved}`, fmt(saved * POINTS.saved)]);
-  if (g.base > g.pts) rows.push([t.undo, String(g.undos), fmt(g.pts - g.base)]);
+  const fees = g.fees || 0, undone = g.base - g.pts - fees;
+  if (undone) rows.push([t.undo, String(g.undos), fmt(-undone)]);
+  if (fees) rows.push([t.sheetCheats, String(g.cheats), fmt(-fees)]);
   if (!rows.length) rows.push([t.sheetNothing, '', '0']);
 
-  const sub = g.pts + saved * POINTS.saved;
+  // A debt from cheating ends with the deal, so earlier points are never lost.
+  const score = g.pts + saved * POINTS.saved, sub = Math.max(0, score);
+  if (score < 0) rows.push([t.sheetDebt, '', '+' + fmt(-score)]);
   const mult = won ? MULTIPLIER[mode.suits] : 1;
   let total = Math.round(sub * mult);
   if (mult > 1) rows.push([suitsText(mode.suits), `${fmt(sub)} \u00d7 ${fmt(mult)}`, fmt(total)]);
