@@ -118,7 +118,7 @@ export function createTable({ screen, play }) {
         <button data-act="cheat">${view.cheating ? T.t.cheatStop : T.t.cheatFor(cost)}</button></div>`;
     } else if (!msg && g.awards?.length) {
       el.notice.innerHTML = awardChips(g.awards);
-    } else el.notice.textContent = T.t.msg[msg || 'start'];
+    } else el.notice.textContent = T.t.msg[msg || view.start];
 
     drawCards(anim);
   }

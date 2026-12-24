@@ -62,6 +62,19 @@ export function legal(g, from, i, to) {
 
 // Undos stop at zero points. Cheats can leave a debt to earn back.
 // Games saved before cheats existed have no fees.
+// Where a tapped card goes by itself: the longest run of its suit, then any card
+// one rank higher, then an empty column. Ties go to the nearest. Null if nowhere.
+export function bestPlace(g, from, i) {
+  let best = null;
+  g.cols.forEach((col, to) => {
+    if (!legal(g, from, i, to) || (!col.length && i === 0)) return;
+    const join = col.length && suitOf(g, col[col.length - 1]) === suitOf(g, g.cols[from][i]);
+    const value = (join ? 100 * (1 + col.length - head(g, to)) : col.length ? 50 : 20) - Math.abs(to - from);
+    if (!best || value > best.value) best = { value, to };
+  });
+  return best && best.to;
+}
+
 const tally = (g) => { g.pts = Math.max(0, g.base - POINTS.undo * g.undos) - (g.fees || 0); };
 
 function award(g, kind) {

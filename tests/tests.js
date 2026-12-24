@@ -88,6 +88,15 @@ test('rows can be dealt onto empty columns until the stock runs out', () => {
   eq([E.canDealRow(gap), E.canDealRow(after)], [true, false]);
   eq(E.findHint(game([[], [S(9)]], { stock: gap.stock })) !== null, true, 'a hint with an empty column');
 });
+test('a tapped card goes to the best place', () => {
+  const cols = [[H(3), S(7)], [H(8)], [S(8)], [S(9, 1), S(8, 1)], []];
+  const at = (list, c = 0, i = 1) => E.bestPlace(game(list), c, i);
+  eq(at(cols), 3, 'longest run of the suit');
+  eq(at(cols.slice(0, 3).concat([[S(2)], []])), 2, 'same suit before nearer');
+  eq(at([cols[0], [S(2)], [H(8)], [H(8, 1)], []]), 2, 'nearest of two');
+  eq(at([cols[0], [S(2)], [S(2)], []]), 3, 'empty column last');
+  eq([at([cols[0]]), at([[S(7)], []], 0, 0)], [null, null], 'nowhere, or only from empty to empty');
+});
 test('stuck means no rows and no good moves', () => {
   const stuck = game([[S(7)], [H(7)]]);
   stuck.cols = stuck.cols.map((_, c) => [S(7, c % 4)]);

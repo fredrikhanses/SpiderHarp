@@ -16,7 +16,7 @@ const en = {
   goal: (need, level) => `of ${need} points to level ${level}`, goalTop: 'points at the top level',
   // home
   hints: 'hints', continueGame: 'Continue game', dailyPrefix: 'Daily deal, ', runsOf: (n) => `${n} of 8 runs`, pointCount: (n) => `${n} points`,
-  startNew: 'Start a new deal', opensAt: (n) => `Opens at level ${n}`,
+  startNew: 'Start a new deal', quick: 'One-tap moves', opensAt: (n) => `Opens at level ${n}`,
   modeNotes: { 1: 'Points as scored', 2: '1.5 times the points', 4: 'Double points' },
   daily: 'Daily deal', continueDaily: 'Continue daily deal',
   dailyDone: "Today's deal is won. Come back tomorrow to keep your streak going.",
@@ -36,7 +36,7 @@ const en = {
     builds: 'It builds a longer run.', frees: 'It frees the card below.', row: 'Nothing useful is left on the table.',
   },
   msg: {
-    start: 'Drag a card, or tap it and then tap a column.', target: 'Now tap the column to move to.',
+    start: 'Drag a card, or tap it and then tap a column.', startQuick: 'Tap a card to move it, or drag it.', noPlace: 'There is no place for that card right now.', target: 'Now tap the column to move to.',
     sequence: 'Only cards of one suit in order move together.', rank: 'That card needs to go on one rank higher.',
     noMove: 'No good move found, so no hint was used.', noHints: 'No hints left. Every second run you complete earns one.',
     noUndo: 'Nothing to undo.', undone: 'Move undone. Undo costs 5 points.',
@@ -83,7 +83,7 @@ const sv = {
   dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
   goal: (need, level) => `av ${need} poäng till nivå ${level}`, goalTop: 'poäng på högsta nivån',
   hints: 'tips', continueGame: 'Fortsätt spelet', dailyPrefix: 'Dagens giv, ', runsOf: (n) => `${n} av 8 sviter`, pointCount: (n) => `${n} poäng`,
-  startNew: 'Börja en ny giv', opensAt: (n) => `Öppnas på nivå ${n}`,
+  startNew: 'Börja en ny giv', quick: 'Flytta med ett tryck', opensAt: (n) => `Öppnas på nivå ${n}`,
   modeNotes: { 1: 'Vanliga poäng', 2: '1,5 gånger poängen', 4: 'Dubbla poäng' },
   daily: 'Dagens giv', continueDaily: 'Fortsätt dagens giv',
   dailyDone: 'Du har vunnit dagens giv. Kom tillbaka i morgon för att hålla sviten vid liv.',
@@ -107,7 +107,7 @@ const sv = {
     builds: 'Det bygger en längre svit.', frees: 'Det frigör kortet under.', row: 'Det finns inget bra drag kvar på bordet.',
   },
   msg: {
-    start: 'Dra ett kort, eller tryck på det och sedan på en kolumn.', target: 'Tryck på kolumnen du vill flytta till.',
+    start: 'Dra ett kort, eller tryck på det och sedan på en kolumn.', startQuick: 'Tryck på ett kort för att flytta det, eller dra det.', noPlace: 'Det finns ingen plats för kortet just nu.', target: 'Tryck på kolumnen du vill flytta till.',
     sequence: 'Bara kort i samma färg och i ordning kan flyttas tillsammans.', rank: 'Kortet måste läggas på ett kort som är ett steg högre.',
     noMove: 'Inget bra drag hittades, så inget tips användes.', noHints: 'Du har inga tips kvar. Du får ett för varannan svit du gör klar.',
     noUndo: 'Det finns inget att ångra.', undone: 'Draget är ångrat. Det kostar 5 poäng.',

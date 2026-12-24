@@ -7,6 +7,7 @@ import { T, LANGUAGES, LANGUAGE_NAMES, setLanguage, deviceLanguage } from './i18
 
 const SAVE_KEY = 'spiderharp.v1';
 const UNDO_LIMIT = 200;
+const DOUBLE_TAP = 300;      // milliseconds in which a second tap doesn't move another card
 
 const stage = document.getElementById('stage');
 const screen = document.getElementById('screen');
@@ -14,12 +15,12 @@ const dialog = document.getElementById('dialog');
 
 const S = {
   // saved (lang stays null until the player picks a language)
-  lang: null,
+  lang: null, quick: false,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -76,6 +77,8 @@ const showHint = (h) => go(h.stock ? E.dealRow(S.game) : E.move(S.game, h.from, 
 const canPut = (c, i, to) => E.legal(S.game, c, i, to) || (S.cheat && E.canCheat(S.game, c, i, to));
 const put = (c, i, to) => go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to));
 
+let lastQuick = 0;
+
 const play = {
   // Tap a card to pick it up, then a column to put it down. i is null for an empty column.
   tap(c, i) {
@@ -84,7 +87,17 @@ const play = {
     if (sel && sel.c === c) return set({ sel: null, msg: '' });
     if (i === null || i < g.down[c]) return sel ? set({ sel: null, msg: '' }) : undefined;
     if (i < E.head(g, c)) return set({ sel: null, hint: null, msg: 'sequence' });
+    if (S.quick && !S.cheat) return play.quick(c, i);
     set({ sel: { c, i }, hint: null, msg: 'target' });
+  },
+  // One-tap moves: the card finds its own place, the hinted one if a hint is showing.
+  quick(c, i) {
+    if (performance.now() - lastQuick < DOUBLE_TAP) return;
+    const { game: g, hint: h } = S;
+    const to = h && h.from === c && h.i === i ? h.to : E.bestPlace(g, c, i);
+    if (to === null) return set({ hint: null, msg: 'noPlace' });
+    lastQuick = performance.now();
+    put(c, i, to);
   },
   drop(c, i, to) {
     if (to !== null && canPut(c, i, to)) return put(c, i, to);
@@ -132,6 +145,7 @@ const actions = {
   newDeal: () => ask(mode(S.mode.suits)),
   useTable: (i) => { if (S.player.level >= P.TABLES[i].level) set({ player: { ...S.player, table: +i } }); },
   useBack: (i) => { if (S.player.level >= P.BACKS[i].level) set({ player: { ...S.player, back: +i } }); },
+  quick: () => set({ quick: !S.quick }),
   lang: (lang) => { setLanguage(lang); set({ lang }); },
   end: () => finish(false, S.asking),
   keep: () => set({ asking: null, screen: 'table' }),
@@ -178,7 +192,7 @@ function homePage() {
       ${btn('points', 'btn line small', t.pointsLink)}${btn('collection', 'btn line small', t.collection)}</nav></header>
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
-      <h2>${t.startNew}</h2><div class="modes">${modes}</div>
+      <div class="start"><h2>${t.startNew}</h2><button class="switch" role="switch" data-act="quick" aria-checked="${S.quick}">${t.quick}<i></i></button></div><div class="modes">${modes}</div>
       ${btn('deal', 'btn gold deal', t.dealSuits(P.suitsText(S.pick)))}</section>
       ${dailyCard()}</div>
     <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(P.levelRank(p.level), t.suits[P.LEVEL_SUITS[P.levelSuit(p.level)]])}</span>${suitTabs()}
@@ -301,7 +315,7 @@ function render(anim) {
     if (shown !== 'table') table.mount();
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
-      cheating: S.cheat, stuck: E.isStuck(S.game),
+      start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: E.isStuck(S.game),
       level: p.level, levelPct: levelPct(),
     }, anim || (shown === 'table' ? 'settle' : null));
   } else {
