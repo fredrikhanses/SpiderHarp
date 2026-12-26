@@ -62,7 +62,6 @@ const en = {
   // statistics
   stats: 'Statistics', deals: 'Deals', all: 'All', played: 'Played', wins: 'Wins', losses: 'Losses', winRate: 'Win rate', percent: (n) => `${n}%`,
   bestScore: 'Best score', fewestMoves: 'Fewest moves to win', fastestWin: 'Fastest win',
-  statsNote: (date) => `Counted since ${date}. A deal counts when it ends, and as a loss if you end it without winning.`,
   reset: 'Reset', resetTitle: 'Reset statistics?', resetYes: 'Reset', resetNo: 'Keep them',
   resetText: 'All counts and records start again from zero, and <b>this can\'t be undone</b>. You keep your level, points, hints and daily streak.',
   streaks: 'Streaks', winStreak: 'Wins in a row', bestIs: (n) => `Best: ${n}`, dailyWins: 'Daily deals won',
@@ -75,9 +74,8 @@ const en = {
     clean: 'Finish a run with no undo or cheat since the last one.', pair: (n) => `Finish two runs within ${n} moves.`, undo: 'Take back a move.', cheat: (n) => `Break the rules once when you are stuck. Costs ${n} more each time.`,
     saved: (n) => `For every move under ${n}.`, streak: 'For each day in a row, up to 7 days.',
   },
-  harder: 'Harder deals pay more', harderText: 'This counts when you win. If you end a deal early, you keep the points you scored.',
+  harder: 'Harder deals pay more',
   earning: 'Earning hints', earn: ['You start with three.', 'For every second run you complete.', 'For each new level.', 'For winning the daily deal.'],
-  earnText: 'You can save as many as you like. If there is no good move to show, your hint is not used.',
 };
 
 const sv = {
@@ -139,7 +137,6 @@ const sv = {
   locked: (name, level) => `${name}, nivå ${level}`,
   stats: 'Statistik', deals: 'Givar', all: 'Alla', played: 'Spelade', wins: 'Vinster', losses: 'Förluster', winRate: 'Andel vinster', percent: (n) => `${n} %`,
   bestScore: 'Högsta poäng', fewestMoves: 'Vinst med minst drag', fastestWin: 'Snabbaste vinst',
-  statsNote: (date) => `Räknas sedan ${date}. En giv räknas när den är slut, och som förlust om du avslutar den utan att vinna.`,
   reset: 'Nollställ', resetTitle: 'Nollställa statistiken?', resetYes: 'Nollställ', resetNo: 'Behåll',
   resetText: 'Alla antal och rekord börjar om från noll, och <b>det går inte att ångra</b>. Du behåller din nivå, dina poäng och tips och din dagliga svit.',
   streaks: 'I rad', winStreak: 'Vinster i rad', bestIs: (n) => `Bäst: ${n}`, dailyWins: 'Vunna dagens giv',
@@ -151,9 +148,8 @@ const sv = {
     clean: 'Gör klar en svit utan att ha ångrat eller fuskat sedan den förra.', pair: (n) => `Gör klart två sviter inom ${n} drag.`, undo: 'Ta tillbaka ett drag.', cheat: (n) => `Bryt mot reglerna en gång när du har kört fast. Kostar ${n} mer för varje gång.`,
     saved: (n) => `För varje drag under ${n}.`, streak: 'För varje dag i rad, upp till 7 dagar.',
   },
-  harder: 'Svårare givar ger mer', harderText: 'Det här räknas när du vinner. Om du avslutar en giv i förtid behåller du de poäng du har fått.',
+  harder: 'Svårare givar ger mer',
   earning: 'Så får du tips', earn: ['Du börjar med tre.', 'För varannan svit du gör klar.', 'För varje ny nivå.', 'För att vinna dagens giv.'],
-  earnText: 'Du kan spara hur många du vill. Om det inte finns något bra drag att visa används inget tips.',
 };
 
 export const LANGUAGES = { en, sv };

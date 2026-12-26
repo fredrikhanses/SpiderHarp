@@ -299,10 +299,8 @@ function pointsPage() {
         [t.movesSaved, t.how.saved(E.PAR_MOVES), '+' + N.saved],
         [t.dailyStreak, t.how.streak, '+' + N.streak]])}</div></section>
     <aside><section><h2 class="title">${t.harder}</h2>
-      ${MODES.map(([n, suits]) => `<div class="pay"><span>${[...suits].map((s) => suit(s, 24, '#FDFDFA')).join('')}${P.suitsText(n)}</span><span class="serif">\u00d7 ${P.fmt(P.MULTIPLIER[n])}</span></div>`).join('')}
-      <p>${t.harderText}</p></section>
-      <section class="earn"><h2 class="title">${t.earning}</h2><ul>${earn.map(([n, text]) => `<li><span class="coin">${n}</span>${text}</li>`).join('')}</ul>
-      <p>${t.earnText}</p></section></aside></div>`;
+      ${MODES.map(([n, suits]) => `<div class="pay"><span>${[...suits].map((s) => suit(s, 24, '#FDFDFA')).join('')}${P.suitsText(n)}</span><span class="serif">\u00d7 ${P.fmt(P.MULTIPLIER[n])}</span></div>`).join('')}</section>
+      <section class="earn"><h2 class="title">${t.earning}</h2><ul>${earn.map(([n, text]) => `<li><span class="coin">${n}</span>${text}</li>`).join('')}</ul></section></aside></div>`;
 }
 
 function statsPage() {
@@ -315,13 +313,11 @@ function statsPage() {
     [t.dailyWins, s.dailyWins], [t.cleanWins, s.cleanWins], [t.sheetCheats, s.cheats], [t.hintsUsed, s.hints], [t.undosUsed, s.undos], [t.sheet.run, s.runs],
     [t.sheet.turned, s.turned], [t.movesMade, s.moves], [t.pointsScored, s.points],
   ].map(([name, n]) => [name, P.fmt(n)]).concat([[t.timePlayed, t.duration(Math.floor(s.time / 3600), Math.floor(s.time / 60) % 60)]]);
-  const since = new Date(s.since * 864e5).toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return `${pageHead(t.stats, btn('askReset', 'btn line small', t.reset))}<div class="page stats wrap"><section class="sheet"><h2 class="title">${t.deals}</h2>
       <table><thead><tr><td></td>${[t.all, ...[1, 2, 4].map(P.suitsText)].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>
       ${row(t.played, (k) => P.fmt(k.played))}${row(t.wins, (k) => P.fmt(k.won))}${row(t.losses, (k) => P.fmt(k.played - k.won))}
       ${row(t.winRate, (k) => (k.played ? t.percent(Math.round((k.won / k.played) * 100)) : null))}${row(t.bestScore, (k) => num(k.best))}
-      ${row(t.fewestMoves, (k) => num(k.moves))}${row(t.fastestWin, (k) => (k.time === null ? null : P.clock(k.time)))}</tbody></table>
-      <p>${t.statsNote(since)}</p></section>
+      ${row(t.fewestMoves, (k) => num(k.moves))}${row(t.fastestWin, (k) => (k.time === null ? null : P.clock(k.time)))}</tbody></table></section>
     <aside><section class="streaks"><h2 class="title">${t.streaks}</h2><div>${streak(t.winStreak, s.streak, s.bestStreak)}
       ${streak(t.dailyStreak, P.currentStreak(S.player, today()), s.dailyBest)}</div></section>
       <section class="earn"><h2 class="title">${t.along}</h2><div class="facts">${list.map(([name, n]) => `<div class="fact"><span>${name}</span><b>${n}</b></div>`).join('')}</div></section></aside></div>`;

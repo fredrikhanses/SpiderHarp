@@ -219,7 +219,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 .points :is(th, td):last-child { text-align: right; }
 .points td:last-child { font: 800 22px/1.1 Besley, serif; color: var(--red); }
 .points aside { width: 400px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
-.points p { margin-top: 16px; font-size: 16px; line-height: 1.45; font-weight: 400; color: var(--dim); }
 .pay { height: 50px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
 .pay + .pay { border-top: 1px solid var(--line); }
 .pay span { display: flex; align-items: center; gap: 12px; }
@@ -244,12 +243,11 @@ tbody tr:last-child > * { border-bottom: 0; }
 .stats h2 { font-size: 24px; }
 .stats .sheet { flex: 1 1 0; padding: 24px 32px; justify-content: flex-start; }
 .stats thead > * > * { padding: 12px 0 8px; border-bottom: 2px solid var(--ink); }
-.stats tbody > * > * { padding: 18px 0; }
+.stats tbody > * > * { padding: 26px 0; }
 .stats tbody th { font-weight: 600; }
 .stats :is(th, td):not(:first-child) { text-align: right; }
 .stats tbody td { font-size: 18px; font-weight: 500; color: var(--ink-soft); }
 .stats tbody td:nth-child(2) { font: 800 22px/1.1 Besley, serif; color: var(--red); }
-.stats p { margin-top: auto; font-size: 15px; line-height: 1.45; color: var(--ink-label); }
 .stats aside { width: 400px; display: flex; flex-direction: column; gap: 20px; }
 .stats .earn { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
 .streaks { padding: 20px 24px; border-radius: 12px; background: var(--rail); }
