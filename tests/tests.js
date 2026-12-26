@@ -103,6 +103,22 @@ test('stuck means no rows and no good moves', () => {
   eq([E.isStuck(stuck), E.isStuck({ ...stuck, stock: Array(10).fill(S(3)) }), E.isStuck({ ...stuck, done: Array(8).fill([]) })], [true, false, false]);
   eq(E.isStuck(game([[S(7)], [S(8)]])), false, 'with a good move');
 });
+test('empty columns that still help are not a dead end', () => {
+  // A real game: seven runs done, six empty columns, two hidden cards left.
+  const g = { ...E.deal(1, 1), stock: [], done: Array(7).fill([]), down: [0, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+    cols: [[], [11, 2, 6, 0, 1], [], [5, 4, 3], [12], [10, 9, 8, 7], [], [], [], []] };
+  eq([E.findHint(g), E.isStuck(g)], [null, false]);
+  let at = g, n = 0;
+  while (!E.isWon(at)) {
+    const { moves } = E.findPlan(at);
+    if (!moves.length || ++n > 40) throw new Error('hints stop after ' + n);
+    for (const m of moves) { if (!E.legal(at, m.from, m.i, m.to)) throw new Error('illegal step'); at = E.move(at, m.from, m.i, m.to); }
+  }
+});
+test('an empty column that leads nowhere is a dead end', () => {
+  const g = game([[], ...Array(9).fill([H(3), S(7), S(7, 1), S(7, 2)])], { down: [0, ...Array(9).fill(1)] });
+  eq([E.isStuck(g), E.findPlan(g)], [true, { moves: [], sure: true }]);
+});
 test('a cheat breaks the rank rule, costs more each time and can leave a debt', () => {
   const g = game([[H(3), S(7)], [H(2)], [H(12), S(5), S(4)]], { down: [1, 0, 1] });
   eq([E.legal(g, 0, 1, 1), E.canCheat(g, 0, 1, 1), E.canCheat(g, 0, 0, 1), E.canCheat(g, 0, 1, 0)], [false, true, false, false]);

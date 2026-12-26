@@ -17,11 +17,12 @@ const S = {
   // saved (lang stays null until the player picks a language)
   lang: null, quick: false, stats: null,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
+  plan: null, // the moves a hint is the first of, while the player follows them
   time: null, // seconds spent on this deal, null for deals started before this was kept
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'quick', 'stats', 'time', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'stats', 'time', 'plan', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -59,26 +60,31 @@ function begin(next) {
   const seed = m.daily ? P.dailySeed(new Date()) : Math.floor(Math.random() * 1e9);
   const game = E.deal(seed, m.suits, S.live ? S.game.hints : S.player.bank);
   lastMove = performance.now();
-  set({ game, mode: m, live: true, time: 0, past: [], sel: null, cheat: false, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
+  set({ game, mode: m, live: true, time: 0, past: [], sel: null, cheat: false, plan: null, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
 }
 function finish(won, next) {
   if (!S.live) return;
   const { player, result } = P.finish(S.player, S.game, S.mode, won);
   const stats = P.record(S.stats, S.game, S.mode, won, { points: result.points, time: S.time, before: S.player, after: player });
   set({
-    player, result, stats, live: false, game: null, past: [], hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
+    player, result, stats, live: false, game: null, past: [], plan: null, hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
     next: next || (S.mode.daily && !won ? { daily: true } : mode(S.mode.suits)),
   });
 }
-function go(game, anim = 'move') {
+function go(game, anim = 'move', plan = null) {
   const { awards, ...before } = S.game;
-  set({ game, time: spent(), past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, cheat: false, hint: null, hintPaid: false, msg: '' }, anim);
+  set({ game, time: spent(), past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, cheat: false, plan, hint: null, hintPaid: false, msg: '' }, anim);
 }
-const showHint = (h) => go(h.stock ? E.dealRow(S.game) : E.move(S.game, h.from, h.i, h.to));
+const showHint = (h) => (h.stock ? go(E.dealRow(S.game), 'move') : put(h.from, h.i, h.to));
 
 // While cheating any column will do. A move the rules allow is still free.
 const canPut = (c, i, to) => E.legal(S.game, c, i, to) || (S.cheat && E.canCheat(S.game, c, i, to));
-const put = (c, i, to) => go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to));
+const put = (c, i, to) => {
+  const step = S.plan?.[0], follows = step && step.from === c && step.i === i && step.to === to;
+  go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to), 'move', follows ? S.plan.slice(1) : null);
+};
+// The search for moves can give up early. Then cheating is only offered to someone who asked for a hint.
+const mayCheat = () => E.isStuck(S.game) || S.msg === 'noMove';
 
 // Time runs from move to move, so a tablet left on the table adds a minute at most.
 const LONGEST_THINK = 60;
@@ -118,18 +124,18 @@ const play = {
   hint() {
     const g = S.game;
     if (S.hint || E.isWon(g)) return;
-    const h = E.findHint(g);
+    const plan = S.plan?.length ? S.plan : E.findPlan(g).moves, h = plan[0];
     if (!h) return set({ msg: 'noMove' });
-    if (S.hintPaid) return set({ hint: h, sel: null, msg: '' });
+    if (S.hintPaid) return set({ hint: h, plan, sel: null, msg: '' });
     if (g.hints < 1) return set({ msg: 'noHints' });
-    set({ game: { ...g, hints: g.hints - 1, used: (g.used || 0) + 1 }, hint: h, hintPaid: true, sel: null, msg: '' });
+    set({ game: { ...g, hints: g.hints - 1, used: (g.used || 0) + 1 }, hint: h, plan, hintPaid: true, sel: null, msg: '' });
   },
   doHint() { if (S.hint) showHint(S.hint); },
   undo() {
     if (!S.past.length) return set({ msg: 'noUndo' });
     set({
       game: E.undo(S.game, S.past[S.past.length - 1]), past: S.past.slice(0, -1), time: spent(),
-      sel: null, cheat: false, hint: null, hintPaid: false, msg: 'undone',
+      sel: null, cheat: false, plan: null, hint: null, hintPaid: false, msg: 'undone',
     }, 'move');
   },
   row() {
@@ -140,7 +146,7 @@ const play = {
   // Turns cheating on or off. It is paid for when the cards land.
   cheat() {
     if (S.cheat) return set({ cheat: false, sel: null, msg: '' });
-    if (E.isStuck(S.game)) set({ cheat: true, msg: S.sel ? 'target' : '' });
+    if (mayCheat()) set({ cheat: true, msg: S.sel ? 'target' : '' });
   },
   cancel() { if (S.sel || S.hint || S.cheat) set({ sel: null, cheat: false, hint: null, msg: '' }); },
 };
@@ -351,7 +357,7 @@ function render(anim) {
     if (shown !== 'table') { table.mount(); lastMove = performance.now(); }
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
-      start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: E.isStuck(S.game),
+      start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: mayCheat(),
       level: p.level, levelPct: levelPct(),
     }, anim || (shown === 'table' ? 'settle' : null));
   } else {

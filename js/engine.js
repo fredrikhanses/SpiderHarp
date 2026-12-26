@@ -125,8 +125,12 @@ export function move(g0, from, i, to) {
   return g;
 }
 
-// Out of rows and good moves. Clever moves or an undo may still save the game.
-export const isStuck = (g) => !isWon(g) && !g.stock.length && !findHint(g);
+// Out of rows, and no order of moves leads anywhere. An undo may still save the game.
+export const isStuck = (g) => {
+  if (isWon(g) || g.stock.length) return false;
+  const { moves, sure } = findPlan(g);
+  return sure && !moves.length;
+};
 export const cheatCost = (g) => CHEAT_STEP * ((g.cheats || 0) + 1);
 // A cheat takes any cards that could be picked up to any other column.
 export const canCheat = (g, from, i, to) => from !== to && i >= head(g, from) && i < g.cols[from].length;
@@ -196,4 +200,62 @@ export function findHint(g) {
     });
   });
   return best || (canDealRow(g) ? { stock: true, why: 'row' } : null);
+}
+
+// The moves to suggest, in order. When no single move is good, look for several
+// that together turn a card, complete a run or join more cards of one suit.
+// `sure` is false if the search gave up, so there may still be a way.
+const SEARCH_LIMIT = 3000; // positions
+const plans = new WeakMap();
+export function findPlan(g) {
+  if (!plans.has(g)) {
+    const h = isWon(g) ? null : findHint(g);
+    let plan = { moves: h ? [h] : [], sure: true };
+    if (!h && !isWon(g)) {
+      // Moving whole sequences is quick to search. Splitting them takes far longer.
+      plan = search(g, false);
+      if (!plan.moves.length) plan = search(g, true);
+    }
+    plans.set(g, plan);
+  }
+  return plans.get(g);
+}
+function search(g, split) {
+  const name = (col) => col.map((card) => rankOf(card) + suitOf(g, card)).join();
+  const start = { cols: g.cols, down: g.down, names: g.cols.map(name), joins: 0, back: null, move: null };
+  // The order of the columns makes no difference.
+  const key = (names) => [...names].sort().join('|');
+  const seen = new Set([key(start.names)]), queue = [start];
+  for (let q = 0; q < queue.length; q++) {
+    const at = queue[q], { cols, down } = at;
+    const gap = cols.findIndex((col) => !col.length);
+    for (let from = 0; from < 10; from++) {
+      const col = cols[from], first = head(at.g ??= { suits: g.suits, cols, down }, from);
+      for (let i = first; i < (split ? col.length : Math.min(first + 1, col.length)); i++) {
+        for (let to = 0; to < 10; to++) {
+          if (!legal(at.g, from, i, to)) continue;
+          const target = cols[to];
+          if (!target.length && (i === 0 || to !== gap)) continue;
+          const join = target.length > 0 && suitOf(g, target[target.length - 1]) === suitOf(g, col[i]);
+          const joins = at.joins + (join ? 1 : 0) - (i > first ? 1 : 0);
+          const turns = i > 0 && i === down[from];
+          const full = join && rankOf(col[col.length - 1]) === 1 && rankOf(target[head(at.g, to)]) === 13;
+          const next = { back: at, move: { from, i, to, why: full ? 'completes' : turns ? 'turns' : join ? 'builds' : 'leads' }, joins };
+          if (turns || full || joins > 0) {
+            const moves = [];
+            for (let n = next; n.move; n = n.back) moves.unshift(n.move);
+            return { moves, sure: true };
+          }
+          next.cols = cols.slice(); next.names = at.names.slice(); next.down = down;
+          next.cols[from] = col.slice(0, i); next.cols[to] = target.concat(col.slice(i));
+          next.names[from] = name(next.cols[from]); next.names[to] = name(next.cols[to]);
+          const k = key(next.names);
+          if (seen.has(k)) continue;
+          if (seen.size >= SEARCH_LIMIT) return { moves: [], sure: false };
+          seen.add(k); queue.push(next);
+        }
+      }
+    }
+  }
+  return { moves: [], sure: true };
 }

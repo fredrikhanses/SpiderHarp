@@ -33,7 +33,7 @@ const en = {
   cheatHow: (n) => `Move a card or run to <b>any column</b>. You pay ${n} points when it lands.`, cheatStop: 'Cancel',
   why: {
     completes: 'It completes a run.', turns: 'It turns over a hidden card.', clears: 'It clears the column.',
-    builds: 'It builds a longer run.', frees: 'It frees the card below.', row: 'Nothing useful is left on the table.',
+    builds: 'It builds a longer run.', frees: 'It frees the card below.', leads: 'It opens the way for a better move.', row: 'Nothing useful is left on the table.',
   },
   msg: {
     start: 'Drag a card, or tap it and then tap a column.', startQuick: 'Tap a card to move it, or drag it.', noPlace: 'There is no place for that card right now.', target: 'Now tap the column to move to.',
@@ -111,7 +111,7 @@ const sv = {
   cheatHow: (n) => `Flytta kort till <b>valfri kolumn</b>. Det kostar ${n} poäng när de landar.`, cheatStop: 'Avbryt',
   why: {
     completes: 'Det gör en svit klar.', turns: 'Det vänder ett dolt kort.', clears: 'Det tömmer kolumnen.',
-    builds: 'Det bygger en längre svit.', frees: 'Det frigör kortet under.', row: 'Det finns inget bra drag kvar på bordet.',
+    builds: 'Det bygger en längre svit.', frees: 'Det frigör kortet under.', leads: 'Det banar väg för ett bättre drag.', row: 'Det finns inget bra drag kvar på bordet.',
   },
   msg: {
     start: 'Dra ett kort, eller tryck på det och sedan på en kolumn.', startQuick: 'Tryck på ett kort för att flytta det, eller dra det.', noPlace: 'Det finns ingen plats för kortet just nu.', target: 'Tryck på kolumnen du vill flytta till.',
