@@ -15,14 +15,14 @@ const dialog = document.getElementById('dialog');
 
 const S = {
   // saved (lang stays null until the player picks a language)
-  lang: null, quick: false, stats: null,
+  lang: null, quick: false, clock: false, stats: null,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   plan: null, // the moves a hint is the first of, while the player follows them
   time: null, // seconds spent on this deal, null for deals started before this was kept
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'quick', 'stats', 'time', 'plan', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'clock', 'stats', 'time', 'plan', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -64,10 +64,11 @@ function begin(next) {
 }
 function finish(won, next) {
   if (!S.live) return;
+  const time = spent();
   const { player, result } = P.finish(S.player, S.game, S.mode, won);
-  const stats = P.record(S.stats, S.game, S.mode, won, { points: result.points, time: S.time, before: S.player, after: player });
+  const stats = P.record(S.stats, S.game, S.mode, won, { points: result.points, time, before: S.player, after: player });
   set({
-    player, result, stats, live: false, game: null, past: [], plan: null, hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
+    player, result: { ...result, time }, stats, live: false, game: null, past: [], plan: null, hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
     next: next || (S.mode.daily && !won ? { daily: true } : mode(S.mode.suits)),
   });
 }
@@ -86,14 +87,29 @@ const put = (c, i, to) => {
 // The search for moves can give up early. Then cheating is only offered to someone who asked for a hint.
 const mayCheat = () => E.isStuck(S.game) || S.msg === 'noMove';
 
-// Time runs from move to move, so a tablet left on the table adds a minute at most.
-const LONGEST_THINK = 60;
-let lastMove = 0;
-function spent() {
-  const now = performance.now(), gap = Math.min((now - lastMove) / 1000, LONGEST_THINK);
-  lastMove = now;
-  return S.time === null ? null : S.time + gap;
+// Time runs while the table is on screen and the deal isn't won. Without a move it stops after five
+// minutes, for a tablet left on the table.
+const LONGEST_THINK = 300;
+let lastMove = null; // when S.time was last brought up to date, null while the clock is stopped
+function elapsed() {
+  if (S.time === null || lastMove === null || E.isWon(S.game)) return S.time;
+  return S.time + Math.min((performance.now() - lastMove) / 1000, LONGEST_THINK);
 }
+function spent() {
+  const time = elapsed();
+  if (lastMove !== null) lastMove = performance.now();
+  return time;
+}
+function pause() {
+  if (lastMove === null) return;
+  S.time = spent();
+  lastMove = null;
+  save();
+}
+function resume() {
+  if (S.screen === 'table' && !document.hidden) lastMove ??= performance.now();
+}
+const clockText = () => (S.clock && S.time !== null ? P.clock(elapsed()) : '');
 
 let lastQuick = 0;
 
@@ -152,7 +168,7 @@ const play = {
 };
 
 const actions = {
-  home: () => set({ screen: 'home', suit: null, sel: null, cheat: false }),
+  home: () => { pause(); set({ screen: 'home', suit: null, sel: null, cheat: false }); },
   table: () => set({ screen: 'table' }),
   points: () => set({ screen: 'points' }),
   stats: () => set({ screen: 'stats' }),
@@ -165,6 +181,7 @@ const actions = {
   useTable: (i) => { if (S.player.level >= P.TABLES[i].level) set({ player: { ...S.player, table: +i } }); },
   useBack: (i) => { if (S.player.level >= P.BACKS[i].level) set({ player: { ...S.player, back: +i } }); },
   quick: () => set({ quick: !S.quick }),
+  clock: () => set({ clock: !S.clock }),
   lang: (lang) => { setLanguage(lang); set({ lang }); },
   end: () => finish(false, S.asking),
   keep: () => set(S.asking.reset ? { asking: null } : { asking: null, screen: 'table' }),
@@ -182,6 +199,7 @@ const dailyLive = () => S.live && S.mode.daily && S.mode.day === today();
 /* ---------- pages ---------- */
 
 const btn = (act, cls, label, arg = '') => `<button class="${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
+const toggle = (act, label) => `<button class="switch" role="switch" data-act="${act}" data-arg="" aria-checked="${S[act]}">${label}<i></i></button>`;
 const pageHead = (title, extra = '') => `<header class="page-head"><button class="square" data-act="home" aria-label="${T.t.backHome}">${icon('back', 22)}</button><h1>${title}</h1>${extra}</header>`;
 const levelPct = () => (S.player.level >= P.TOP_LEVEL ? 100 : Math.min(100, Math.round((S.player.xp / P.need(S.player.level)) * 100)));
 const levelGoal = () => (S.player.level >= P.TOP_LEVEL ? T.t.goalTop : T.t.goal(P.fmt(P.need(S.player.level)), S.player.level + 1));
@@ -216,7 +234,7 @@ function homePage() {
       <button class="btn line small to-stats" data-act="stats" aria-label="${t.stats}">${icon('chart', 24)}<span>${t.stats}</span></button>${btn('collection', 'btn line small', t.collection)}</nav></header>
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
-      <div class="start"><h2>${t.startNew}</h2><button class="switch" role="switch" data-act="quick" aria-checked="${S.quick}">${t.quick}<i></i></button></div><div class="modes">${modes}</div>
+      <div class="start"><h2>${t.startNew}</h2><div>${toggle('clock', t.showTime)}${toggle('quick', t.quick)}</div></div><div class="modes">${modes}</div>
       ${btn('deal', 'btn gold deal', t.dealSuits(P.suitsText(S.pick)))}</section>
       ${dailyCard()}</div>
     <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(P.levelRank(p.level), t.suits[P.LEVEL_SUITS[P.levelSuit(p.level)]])}</span>${suitTabs()}
@@ -253,7 +271,7 @@ function resultPage() {
     return `<div class="gain"><i class="${k.round ? 'round' : ''}" style="background:${k.color}${k.red ? ';color:var(--card-red)' : ''}">${k.badge || ''}</i><span>${k.text}</span>
       ${use ? btn(k.use === 'table' ? 'useTable' : 'useBack', '', use, k.index) : ''}</div>`;
   }).join('');
-  return `<div class="result wrap"><section class="sheet"><h1>${r.won ? t.won : t.ended}</h1>
+  return `<div class="result wrap"><section class="sheet"><div class="ending"><h1>${r.won ? t.won : t.ended}</h1>${r.time === null ? '' : `<span>${t.time} <b>${P.clock(r.time)}</b></span>`}</div>
       <table class="score-table"><thead><tr><th scope="col">${t.colScore}</th><th scope="col">${t.colCount}</th><th scope="col">${t.colPoints}</th></tr></thead>
       <tbody>${r.rows.map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
       <div class="total"><span>${t.total}</span><span class="serif">${r.total}</span></div></section>
@@ -358,12 +376,12 @@ function render(anim) {
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
       start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: mayCheat(),
-      level: p.level, levelPct: levelPct(),
+      level: p.level, levelPct: levelPct(), time: clockText(),
     }, anim || (shown === 'table' ? 'settle' : null));
   } else {
     // Redrawing replaces the buttons, so put focus back where it was.
     const held = screen.contains(document.activeElement) ? document.activeElement.dataset : null;
-    if (shown === 'table') table.unmount();
+    if (shown === 'table') { table.unmount(); lastMove = null; }
     screen.innerHTML = PAGES[S.screen]();
     if (held && shown === S.screen) screen.querySelector(`[data-act="${held.act}"][data-arg="${held.arg}"]`)?.focus();
   }
@@ -416,8 +434,15 @@ addEventListener('keydown', (e) => {
   else if (key === 'c') play.cheat();
   else if (key === 'escape') play.cancel();
 });
-// The date may have changed while the tablet was asleep.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.screen === 'home') render(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return pause();
+  resume();
+  // The date may have changed while the tablet was asleep.
+  if (S.screen === 'home') render();
+});
+addEventListener('pagehide', pause);
+addEventListener('pageshow', resume);
+setInterval(() => { if (S.clock && S.screen === 'table') table.setTime(clockText()); }, 250);
 
 load();
 // Players from before statistics keep the daily streak they have.

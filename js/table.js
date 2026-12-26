@@ -24,7 +24,7 @@ export function createTable({ screen, play }) {
     screen.innerHTML = `<header class="table-head"><div class="left"><button class="square" data-act="home" aria-label="${T.t.leave}">${icon('back', 22)}</button>
         <div class="lvl-card serif"></div><div class="lvl"><span></span><div class="bar"><i></i></div></div></div>
         <div class="score"><span class="serif"></span>${T.t.points}</div>
-        <div class="right"><span><b class="moves"></b> ${T.t.moves}</span><button class="btn line small" data-act="newDeal">${T.t.newDeal}</button></div></header>
+        <div class="right"><b class="time" role="timer" aria-label="${T.t.time}"></b><span><b class="moves"></b> ${T.t.moves}</span><button class="btn line small" data-act="newDeal">${T.t.newDeal}</button></div></header>
       <div class="board"></div>
       <div class="notice" aria-live="polite"></div>
       <footer class="dock"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button><div class="runs" role="img"></div>
@@ -33,7 +33,7 @@ export function createTable({ screen, play }) {
     const q = (s) => screen.querySelector(s);
     el = {
       board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'),
-      pts: q('.score .serif'), moves: q('.moves'), lvlCard: q('.lvl-card'), lvl: q('.lvl span'), lvlBar: q('.lvl i'), slots: [],
+      pts: q('.score .serif'), moves: q('.moves'), time: q('.time'), lvlCard: q('.lvl-card'), lvl: q('.lvl span'), lvlBar: q('.lvl i'), slots: [],
     };
     for (let c = 0; c < 10; c++) {
       const b = document.createElement('button');
@@ -93,6 +93,7 @@ export function createTable({ screen, play }) {
     if (!geo) measure();
     el.pts.textContent = fmt(g.pts);
     el.moves.textContent = g.moves;
+    setTime(view.time);
     el.hints.textContent = g.hints;
     el.lvl.textContent = T.t.level(view.level);
     el.lvlBar.style.width = view.levelPct + '%';
@@ -121,6 +122,11 @@ export function createTable({ screen, play }) {
     } else el.notice.textContent = T.t.msg[msg || view.start];
 
     drawCards(anim);
+  }
+
+  // Empty when the clock isn't shown.
+  function setTime(text) {
+    if (el.time.textContent !== text) el.time.textContent = text;
   }
 
   // One chip per kind of bonus, so several turned cards still fit on the line.
@@ -308,5 +314,5 @@ export function createTable({ screen, play }) {
     if (view) drawCards(null);
   }
 
-  return { mount, unmount, update, resize };
+  return { mount, unmount, update, resize, setTime };
 }
