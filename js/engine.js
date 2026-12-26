@@ -34,7 +34,7 @@ export function deal(seed, suits, hints = 3) {
   for (let c = 0; c < 10; c++) cols.push(deck.splice(0, c < 4 ? 6 : 5));
   return {
     suits, cols, down: cols.map((col) => col.length - 1), stock: deck, done: [],
-    pts: 0, base: 0, moves: 0, undos: 0, cheats: 0, fees: 0, hints,
+    pts: 0, base: 0, moves: 0, undos: 0, cheats: 0, fees: 0, hints, used: 0,
     undone: false,  // an undo or a cheat was used since the last completed run
     last: null,     // move number of the last completed run
     paid: 0,        // hints already paid out for completed runs
@@ -161,6 +161,7 @@ export function undo(g, previous) {
   const p = copy(previous);
   p.undos = g.undos + 1;
   p.hints = g.hints;
+  p.used = g.used;
   p.cheats = g.cheats;
   p.fees = g.fees;
   p.paid = g.paid;

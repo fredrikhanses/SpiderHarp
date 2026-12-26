@@ -56,6 +56,50 @@ export const currentStreak = (p, today) => (p.lastDaily !== null && p.lastDaily 
 export const dailyWon = (p, today) => p.lastDaily !== null && p.lastDaily >= today;
 export const streakPoints = (days) => POINTS.streak * Math.min(days, 7);
 
+// Statistics, from the day they were first kept. A deal counts when it ends.
+export const newStats = (day, dailyBest = 0) => ({
+  since: day, streak: 0, bestStreak: 0, dailyWins: 0, dailyBest, cheats: 0, cleanWins: 0, hints: 0, undos: 0,
+  runs: 0, turned: 0, moves: 0, points: 0, time: 0, by: { 1: newTally(), 2: newTally(), 4: newTally() },
+});
+const newTally = () => ({ played: 0, won: 0, best: null, moves: null, time: null });
+const pickBest = (f, ...list) => { const known = list.filter((x) => x !== null); return known.length ? f(...known) : null; };
+
+// before and after are the player around finish(). time is in seconds, or null when it isn't known.
+export function record(stats, g, mode, won, { points, time, before, after }) {
+  const s = { ...stats, by: { ...stats.by } }, k = { ...s.by[mode.suits] };
+  s.by[mode.suits] = k;
+  k.played++;
+  k.best = pickBest(Math.max, k.best, points);
+  s.streak = won ? s.streak + 1 : 0;
+  s.bestStreak = Math.max(s.bestStreak, s.streak);
+  if (won) {
+    k.won++;
+    k.moves = pickBest(Math.min, k.moves, g.moves);
+    k.time = pickBest(Math.min, k.time, time);
+    if (!g.cheats) s.cleanWins++;
+    if (after.lastDaily !== before.lastDaily) s.dailyWins++;
+    s.dailyBest = Math.max(s.dailyBest, after.streak);
+  }
+  s.cheats += g.cheats || 0;
+  s.hints += g.used || 0;
+  s.undos += g.undos;
+  s.runs += g.done.length;
+  s.turned += g.n.turned || 0;
+  s.moves += g.moves;
+  s.points += points;
+  s.time += time || 0;
+  return s;
+}
+export function allSuits(stats) {
+  const list = Object.values(stats.by), of = (key) => list.map((k) => k[key]), sum = (key) => of(key).reduce((a, b) => a + b, 0);
+  return { played: sum('played'), won: sum('won'), best: pickBest(Math.max, ...of('best')), moves: pickBest(Math.min, ...of('moves')), time: pickBest(Math.min, ...of('time')) };
+}
+// 754 seconds is 12:34.
+export function clock(seconds) {
+  const s = Math.round(seconds), two = (n) => String(n).padStart(2, '0'), h = Math.floor(s / 3600);
+  return `${h ? h + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)}:${two(s % 60)}`;
+}
+
 // Close a deal: returns the updated player and everything the result page shows.
 // mode is { suits, daily, day }, where day is the date the daily was dealt.
 export function finish(player, g, mode, won) {
@@ -100,5 +144,5 @@ export function finish(player, g, mode, won) {
   p.bank = g.hints + hints;
   if (hints) gains.push({ text: t.gainHints(hints), color: '#E9BE55', badge: '+' + hints, round: true });
 
-  return { player: p, result: { won, rows, total: fmt(total), from: player.level, up: p.level > player.level, gains } };
+  return { player: p, result: { won, rows, points: total, total: fmt(total), from: player.level, up: p.level > player.level, gains } };
 }

@@ -15,12 +15,13 @@ const dialog = document.getElementById('dialog');
 
 const S = {
   // saved (lang stays null until the player picks a language)
-  lang: null, quick: false,
+  lang: null, quick: false, stats: null,
   player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
+  time: null, // seconds spent on this deal, null for deals started before this was kept
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'quick', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'stats', 'time', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -57,25 +58,36 @@ function begin(next) {
   const m = next.daily ? dailyMode() : next;
   const seed = m.daily ? P.dailySeed(new Date()) : Math.floor(Math.random() * 1e9);
   const game = E.deal(seed, m.suits, S.live ? S.game.hints : S.player.bank);
-  set({ game, mode: m, live: true, past: [], sel: null, cheat: false, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
+  lastMove = performance.now();
+  set({ game, mode: m, live: true, time: 0, past: [], sel: null, cheat: false, hint: null, hintPaid: false, msg: '', asking: null, result: null, next: null, screen: 'table' }, 'deal');
 }
 function finish(won, next) {
   if (!S.live) return;
   const { player, result } = P.finish(S.player, S.game, S.mode, won);
+  const stats = P.record(S.stats, S.game, S.mode, won, { points: result.points, time: S.time, before: S.player, after: player });
   set({
-    player, result, live: false, game: null, past: [], hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
+    player, result, stats, live: false, game: null, past: [], hint: null, hintPaid: false, sel: null, cheat: false, msg: '', asking: null, screen: 'result',
     next: next || (S.mode.daily && !won ? { daily: true } : mode(S.mode.suits)),
   });
 }
 function go(game, anim = 'move') {
   const { awards, ...before } = S.game;
-  set({ game, past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, cheat: false, hint: null, hintPaid: false, msg: '' }, anim);
+  set({ game, time: spent(), past: [...S.past, before].slice(-UNDO_LIMIT), sel: null, cheat: false, hint: null, hintPaid: false, msg: '' }, anim);
 }
 const showHint = (h) => go(h.stock ? E.dealRow(S.game) : E.move(S.game, h.from, h.i, h.to));
 
 // While cheating any column will do. A move the rules allow is still free.
 const canPut = (c, i, to) => E.legal(S.game, c, i, to) || (S.cheat && E.canCheat(S.game, c, i, to));
 const put = (c, i, to) => go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to));
+
+// Time runs from move to move, so a tablet left on the table adds a minute at most.
+const LONGEST_THINK = 60;
+let lastMove = 0;
+function spent() {
+  const now = performance.now(), gap = Math.min((now - lastMove) / 1000, LONGEST_THINK);
+  lastMove = now;
+  return S.time === null ? null : S.time + gap;
+}
 
 let lastQuick = 0;
 
@@ -110,13 +122,13 @@ const play = {
     if (!h) return set({ msg: 'noMove' });
     if (S.hintPaid) return set({ hint: h, sel: null, msg: '' });
     if (g.hints < 1) return set({ msg: 'noHints' });
-    set({ game: { ...g, hints: g.hints - 1 }, hint: h, hintPaid: true, sel: null, msg: '' });
+    set({ game: { ...g, hints: g.hints - 1, used: (g.used || 0) + 1 }, hint: h, hintPaid: true, sel: null, msg: '' });
   },
   doHint() { if (S.hint) showHint(S.hint); },
   undo() {
     if (!S.past.length) return set({ msg: 'noUndo' });
     set({
-      game: E.undo(S.game, S.past[S.past.length - 1]), past: S.past.slice(0, -1),
+      game: E.undo(S.game, S.past[S.past.length - 1]), past: S.past.slice(0, -1), time: spent(),
       sel: null, cheat: false, hint: null, hintPaid: false, msg: 'undone',
     }, 'move');
   },
@@ -137,6 +149,7 @@ const actions = {
   home: () => set({ screen: 'home', suit: null, sel: null, cheat: false }),
   table: () => set({ screen: 'table' }),
   points: () => set({ screen: 'points' }),
+  stats: () => set({ screen: 'stats' }),
   collection: () => set({ screen: 'collection', suit: null }),
   suit: (i) => set({ suit: +i }),
   pick: (n) => { if (S.player.level >= P.SUIT_LEVEL[n]) set({ pick: +n }); },
@@ -189,7 +202,8 @@ function homePage() {
   return `<header class="home-head wrap"><h1>${t.name}</h1><nav>
       <span class="langs" role="group" aria-label="${t.language}">${langs}</span>
       <span class="count"><span class="coin">${live ? g.hints : p.bank}</span>${t.hints}</span>
-      ${btn('points', 'btn line small', t.pointsLink)}${btn('collection', 'btn line small', t.collection)}</nav></header>
+      ${btn('points', 'btn line small', t.pointsLink)}
+      <button class="btn line small to-stats" data-act="stats" aria-label="${t.stats}">${icon('chart', 24)}<span>${t.stats}</span></button>${btn('collection', 'btn line small', t.collection)}</nav></header>
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
       <div class="start"><h2>${t.startNew}</h2><button class="switch" role="switch" data-act="quick" aria-checked="${S.quick}">${t.quick}<i></i></button></div><div class="modes">${modes}</div>
@@ -281,7 +295,29 @@ function pointsPage() {
       <p>${t.earnText}</p></section></aside></div>`;
 }
 
-const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage };
+function statsPage() {
+  const { stats: s } = S, { t } = T, none = '\u2013';
+  const cols = [P.allSuits(s), s.by[1], s.by[2], s.by[4]];
+  const row = (name, value) => `<tr><th scope="row">${name}</th>${cols.map((k) => `<td>${value(k) ?? none}</td>`).join('')}</tr>`;
+  const num = (x) => (x === null ? null : P.fmt(x));
+  const streak = (name, now, best) => `<div class="streak"><span class="serif">${P.fmt(now)}</span><div><b>${name}</b><br>${t.bestIs(P.fmt(best))}</div></div>`;
+  const list = [
+    [t.sheetCheats, s.cheats], [t.cleanWins, s.cleanWins], [t.hintsUsed, s.hints], [t.undosUsed, s.undos], [t.sheet.run, s.runs],
+    [t.sheet.turned, s.turned], [t.movesMade, s.moves], [t.pointsScored, s.points],
+  ].map(([name, n]) => [name, P.fmt(n)]).concat([[t.timePlayed, t.duration(Math.floor(s.time / 3600), Math.floor(s.time / 60) % 60)]]);
+  const since = new Date(s.since * 864e5).toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return `${pageHead(t.stats)}<div class="page stats wrap"><section class="sheet"><h2 class="title">${t.deals}</h2>
+      <table><thead><tr><td></td>${[t.all, ...[1, 2, 4].map(P.suitsText)].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>
+      ${row(t.played, (k) => P.fmt(k.played))}${row(t.wins, (k) => P.fmt(k.won))}${row(t.losses, (k) => P.fmt(k.played - k.won))}
+      ${row(t.winRate, (k) => (k.played ? t.percent(Math.round((k.won / k.played) * 100)) : null))}${row(t.bestScore, (k) => num(k.best))}
+      ${row(t.fewestMoves, (k) => num(k.moves))}${row(t.fastestWin, (k) => (k.time === null ? null : P.clock(k.time)))}</tbody></table>
+      <p>${t.statsNote(since)}</p></section>
+    <aside><section class="streaks"><h2 class="title">${t.streaks}</h2>${streak(t.winStreak, s.streak, s.bestStreak)}
+      ${streak(t.dailyStreak, P.currentStreak(S.player, today()), s.dailyBest)}<div class="fact"><span>${t.dailyWins}</span><b>${P.fmt(s.dailyWins)}</b></div></section>
+      <section class="earn"><h2 class="title">${t.along}</h2>${list.map(([name, n]) => `<div class="fact"><span>${name}</span><b>${n}</b></div>`).join('')}</section></aside></div>`;
+}
+
+const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage, stats: statsPage };
 
 /* ---------- drawing ---------- */
 
@@ -312,7 +348,7 @@ function render(anim) {
   document.querySelector('meta[name=theme-color]').content = t.rail;
 
   if (S.screen === 'table') {
-    if (shown !== 'table') table.mount();
+    if (shown !== 'table') { table.mount(); lastMove = performance.now(); }
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
       start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: E.isStuck(S.game),
@@ -375,6 +411,8 @@ addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.screen === 'home') render(); });
 
 load();
+// Players from before statistics keep the daily streak they have.
+S.stats ??= P.newStats(today(), P.currentStreak(S.player, today()));
 setLanguage(S.lang || deviceLanguage());
 fit();
 new ResizeObserver(fit).observe(document.getElementById('viewport'));

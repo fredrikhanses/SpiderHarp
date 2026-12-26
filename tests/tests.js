@@ -188,6 +188,26 @@ test('day numbers follow the calendar', () => {
   eq(P.dailySeed(new Date(2026, 11, 22)), 20261222);
 });
 
+test('statistics count wins, losses, streaks and records', () => {
+  const play = (s, g, mode, win, time, player = P.newPlayer()) => {
+    const { player: after, result } = P.finish(player, g, mode, win);
+    return [P.record(s, g, mode, win, { points: result.points, time, before: player, after }), after];
+  };
+  const zero = P.newStats(9, 3), daily = { suits: 1, daily: true, day: 9 };
+  let [s, p] = play(zero, won({ done: Array(8).fill([]), undos: 1, used: 2 }), daily, true, 700);
+  eq([s.streak, s.dailyWins, s.dailyBest, s.cleanWins, s.runs, s.turned, s.undos, s.hints, s.time], [1, 1, 3, 1, 8, 40, 1, 2, 700]);
+  eq(s.by[1], { played: 1, won: 1, best: 1094, moves: 128, time: 700 });
+  [s] = play(s, won({ cheats: 2, fees: 600, pts: 400, moves: 100 }), daily, true, null, p);
+  eq([s.streak, s.dailyWins, s.cheats, s.cleanWins, s.by[1].moves, s.by[1].time, s.by[1].best], [2, 1, 2, 1, 100, 700, 1094], 'second win');
+  [s] = play(s, won({ moves: 20 }), { suits: 4 }, false, 65);
+  eq([s.streak, s.bestStreak, s.time], [0, 2, 765], 'after a loss');
+  eq(s.by[4], { played: 1, won: 0, best: 1000, moves: null, time: null });
+  eq(P.allSuits(s), { played: 3, won: 2, best: 1094, moves: 100, time: 700 });
+  eq([P.allSuits(zero).best, zero.by[1].played], [null, 0], 'untouched');
+  eq([754, 59.7, 3725].map(P.clock), ['12:34', '1:00', '1:02:05']);
+});
+test('undoing keeps count of the hints used', () => { const g = game([[S(7)], [S(8)]]); eq(E.undo({ ...E.move(g, 0, 0, 1), used: 2 }, g).used, 2); });
+
 test('Swedish has every text that English has', () => {
   const shape = (x) => (typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x);
   eq(shape(LANGUAGES.sv), shape(LANGUAGES.en), 'Swedish');

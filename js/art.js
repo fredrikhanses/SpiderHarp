@@ -17,6 +17,7 @@ const HATS = {
 };
 const ICONS = {
   back: '<path d="M15 5l-7 7 7 7"/>',
+  chart: '<path d="M5 20v-7M12 20V4M19 20V9"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',

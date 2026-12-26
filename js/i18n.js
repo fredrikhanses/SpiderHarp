@@ -11,7 +11,7 @@ const en = {
   suitCount: (n) => (n === 1 ? '1 suit' : `${n} suits`),
   // shared
   points: 'points', level: (n) => `Level ${n}`, home: 'Home', backHome: 'Back to home', language: 'Language',
-  pointsPage: 'How points work', pointsLink: 'How points work', collection: 'Collection',
+  pointsPage: 'How points work', pointsLink: 'Points', collection: 'Collection',
   dealSuits: (suits) => `Deal ${suits}`, playDaily: 'Play daily deal',
   goal: (need, level) => `of ${need} points to level ${level}`, goalTop: 'points at the top level',
   // home
@@ -59,6 +59,13 @@ const en = {
   backNames: ['Red', 'Navy', 'Amber', 'Black', 'Web', 'Hearts', 'Coral', 'Plum', 'Sunset', 'Rose', 'Harlequin', 'Ocean', 'Emerald', 'Starry', 'Crown', 'Clover', 'Forest', 'Honeycomb', 'Aurora', 'Harp'],
   levelsIn: (suit, from, to) => `Levels ${from} to ${to}, ${suit}`, chooseSuit: 'Levels to show', moreGains: (n) => `${n} more in the collection`,
   locked: (name, level) => `${name}, level ${level}`,
+  // statistics
+  stats: 'Statistics', deals: 'Deals', all: 'All', played: 'Played', wins: 'Wins', losses: 'Losses', winRate: 'Win rate', percent: (n) => `${n}%`,
+  bestScore: 'Best score', fewestMoves: 'Fewest moves to win', fastestWin: 'Fastest win',
+  statsNote: (date) => `Counted since ${date}. A deal counts when it ends, and as a loss if you end it without winning.`,
+  streaks: 'Streaks', winStreak: 'Wins in a row', bestIs: (n) => `Best: ${n}`, dailyWins: 'Daily deals won',
+  along: 'Along the way', cleanWins: 'Wins without cheating', hintsUsed: 'Hints used', undosUsed: 'Undos', movesMade: 'Moves made',
+  pointsScored: 'Points scored', timePlayed: 'Time played', duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   // how points work
   whilePlaying: 'While you play', whenWinning: 'When you win', colBonus: 'Bonus', colHow: 'How you earn it', movesSaved: 'Moves saved',
   how: {
@@ -79,7 +86,7 @@ const sv = {
   levelCard: (r, suit) => `${suit} ${['ess', 'två', 'tre', 'fyra', 'fem', 'sex', 'sju', 'åtta', 'nio', 'tio', 'knekt', 'dam', 'kung'][r - 1]}`,
   suitCount: (n) => (n === 1 ? '1 färg' : `${n} färger`),
   points: 'poäng', level: (n) => `Nivå ${n}`, home: 'Hem', backHome: 'Tillbaka till startsidan', language: 'Språk',
-  pointsPage: 'Så fungerar poängen', pointsLink: 'Poängregler', collection: 'Samling',
+  pointsPage: 'Så fungerar poängen', pointsLink: 'Poäng', collection: 'Samling',
   dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
   goal: (need, level) => `av ${need} poäng till nivå ${level}`, goalTop: 'poäng på högsta nivån',
   hints: 'tips', continueGame: 'Fortsätt spelet', dailyPrefix: 'Dagens giv, ', runsOf: (n) => `${n} av 8 sviter`, pointCount: (n) => `${n} poäng`,
@@ -128,6 +135,12 @@ const sv = {
   backNames: ['Röd', 'Blå', 'Brons', 'Svart', 'Nät', 'Hjärtan', 'Korall', 'Plommon', 'Solnedgång', 'Ros', 'Harlekin', 'Hav', 'Smaragd', 'Stjärnor', 'Krona', 'Klöver', 'Skog', 'Bikaka', 'Norrsken', 'Harpa'],
   levelsIn: (suit, from, to) => `Nivå ${from} till ${to}, ${suit}`, chooseSuit: 'Nivåer att visa', moreGains: (n) => `${n} till i samlingen`,
   locked: (name, level) => `${name}, nivå ${level}`,
+  stats: 'Statistik', deals: 'Givar', all: 'Alla', played: 'Spelade', wins: 'Vinster', losses: 'Förluster', winRate: 'Andel vinster', percent: (n) => `${n} %`,
+  bestScore: 'Högsta poäng', fewestMoves: 'Vinst med minst drag', fastestWin: 'Snabbaste vinst',
+  statsNote: (date) => `Räknas sedan ${date}. En giv räknas när den är slut, och som förlust om du avslutar den utan att vinna.`,
+  streaks: 'I rad', winStreak: 'Vinster i rad', bestIs: (n) => `Bäst: ${n}`, dailyWins: 'Vunna dagens giv',
+  along: 'Längs vägen', cleanWins: 'Vinster utan fusk', hintsUsed: 'Använda tips', undosUsed: 'Ångrade drag', movesMade: 'Gjorda drag',
+  pointsScored: 'Poäng totalt', timePlayed: 'Speltid', duration: (h, m) => (h ? `${h} h ${m} min` : `${m} min`),
   whilePlaying: 'Medan du spelar', whenWinning: 'När du vinner', colBonus: 'Bonus', colHow: 'Så får du den', movesSaved: 'Sparade drag',
   how: {
     turned: 'Vänd upp ett dolt kort.', empty: 'Töm en kolumn för första gången.', run: 'Bygg från kung till ess i en färg.',

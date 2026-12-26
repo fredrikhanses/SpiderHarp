@@ -7,6 +7,7 @@ Spider solitaire for tablets, in landscape and portrait.
 - Deals with 1, 2 or 4 suits, and a daily deal with a streak
 - Points and bonuses for turned cards, empty columns, clean runs and quick pairs
 - 52 levels, one for every card in the deck, that unlock harder deals, 16 tables, 20 card backs and extra hints
+- Statistics: wins, losses, streaks, records and more
 - Hints that explain themselves, earned by playing
 - Stuck with no good moves? Cheat: pay points to move a card or run to any column. The price goes up each time in a deal
 - Drag, or tap a card and then a column. With one-tap moves switched on, a tapped card finds its own place. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row, `C` cheat when stuck
@@ -26,7 +27,7 @@ Then go to http://localhost:8000. The tests run in the browser at http://localho
 | File | What it does |
 | --- | --- |
 | `js/engine.js` | Rules, scoring, undo, hints and cheats, as pure functions |
-| `js/progress.js` | Levels, unlocks, daily streak and the score sheet |
+| `js/progress.js` | Levels, unlocks, daily streak, statistics and the score sheet |
 | `js/table.js` | The card table: layout, animation, drag, tap and keyboard |
 | `js/art.js` | Suits, icons and card faces |
 | `js/backs.js` | Card back pictures |
