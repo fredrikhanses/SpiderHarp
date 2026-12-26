@@ -167,12 +167,16 @@ const actions = {
   quick: () => set({ quick: !S.quick }),
   lang: (lang) => { setLanguage(lang); set({ lang }); },
   end: () => finish(false, S.asking),
-  keep: () => set({ asking: null, screen: 'table' }),
+  keep: () => set(S.asking.reset ? { asking: null } : { asking: null, screen: 'table' }),
+  askReset: () => set({ asking: { reset: true } }),
+  reset: () => set({ asking: null, stats: freshStats() }),
   score: () => finish(true),
   again: () => begin(S.next),
   undo: play.undo, hint: play.hint, doHint: play.doHint, row: play.row, cheat: play.cheat,
 };
 
+// A daily streak that is still going is part of the player's progress, so it stays.
+const freshStats = () => P.newStats(today(), P.currentStreak(S.player, today()));
 const dailyLive = () => S.live && S.mode.daily && S.mode.day === today();
 
 /* ---------- pages ---------- */
@@ -312,7 +316,7 @@ function statsPage() {
     [t.sheet.turned, s.turned], [t.movesMade, s.moves], [t.pointsScored, s.points],
   ].map(([name, n]) => [name, P.fmt(n)]).concat([[t.timePlayed, t.duration(Math.floor(s.time / 3600), Math.floor(s.time / 60) % 60)]]);
   const since = new Date(s.since * 864e5).toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  return `${pageHead(t.stats)}<div class="page stats wrap"><section class="sheet"><h2 class="title">${t.deals}</h2>
+  return `${pageHead(t.stats, btn('askReset', 'btn line small', t.reset))}<div class="page stats wrap"><section class="sheet"><h2 class="title">${t.deals}</h2>
       <table><thead><tr><td></td>${[t.all, ...[1, 2, 4].map(P.suitsText)].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>
       ${row(t.played, (k) => P.fmt(k.played))}${row(t.wins, (k) => P.fmt(k.won))}${row(t.losses, (k) => P.fmt(k.played - k.won))}
       ${row(t.winRate, (k) => (k.played ? t.percent(Math.round((k.won / k.played) * 100)) : null))}${row(t.bestScore, (k) => num(k.best))}
@@ -374,9 +378,12 @@ function render(anim) {
     screen.inert = !!asked;
     if (asked) {
       beforeDialog = document.activeElement;
-      dialog.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ask-title"><div><h2 class="title" id="ask-title">${T.t.askTitle}</h2>
-        <p>${T.t.askText(P.fmt(Math.max(0, S.game.pts)))}</p>
-        <div class="next">${btn('end', 'btn outline', T.t.endDeal)}${btn('keep', 'btn red', T.t.keepPlaying)}</div></div></div>`;
+      const { t } = T;
+      const [title, text, act, yes, no] = asked.reset ? [t.resetTitle, t.resetText, 'reset', t.resetYes, t.resetNo]
+        : [t.askTitle, t.askText(P.fmt(Math.max(0, S.game.pts))), 'end', t.endDeal, t.keepPlaying];
+      dialog.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ask-title"><div><h2 class="title" id="ask-title">${title}</h2>
+        <p>${text}</p>
+        <div class="next">${btn(act, 'btn outline', yes)}${btn('keep', 'btn red', no)}</div></div></div>`;
       dialog.querySelector('[data-act=keep]').focus();
     } else {
       dialog.innerHTML = '';
@@ -418,7 +425,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 
 load();
 // Players from before statistics keep the daily streak they have.
-S.stats ??= P.newStats(today(), P.currentStreak(S.player, today()));
+S.stats ??= freshStats();
 setLanguage(S.lang || deviceLanguage());
 fit();
 new ResizeObserver(fit).observe(document.getElementById('viewport'));

@@ -237,6 +237,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .modal .outline { border: 2px solid var(--red); color: var(--red); }
 
 /* Statistics */
+.page-head .btn { margin-left: auto; }
 .to-stats { gap: 10px; }
 .to-stats svg { display: none; }
 .stats { display: flex; gap: 36px; }
