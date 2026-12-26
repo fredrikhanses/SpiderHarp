@@ -306,9 +306,9 @@ function statsPage() {
   const cols = [P.allSuits(s), s.by[1], s.by[2], s.by[4]];
   const row = (name, value) => `<tr><th scope="row">${name}</th>${cols.map((k) => `<td>${value(k) ?? none}</td>`).join('')}</tr>`;
   const num = (x) => (x === null ? null : P.fmt(x));
-  const streak = (name, now, best) => `<div class="streak"><span class="serif">${P.fmt(now)}</span><div><b>${name}</b><br>${t.bestIs(P.fmt(best))}</div></div>`;
+  const streak = (name, now, best) => `<div class="streak"><span class="serif">${P.fmt(now)}</span><b>${name}</b>${t.bestIs(P.fmt(best))}</div>`;
   const list = [
-    [t.sheetCheats, s.cheats], [t.cleanWins, s.cleanWins], [t.hintsUsed, s.hints], [t.undosUsed, s.undos], [t.sheet.run, s.runs],
+    [t.dailyWins, s.dailyWins], [t.cleanWins, s.cleanWins], [t.sheetCheats, s.cheats], [t.hintsUsed, s.hints], [t.undosUsed, s.undos], [t.sheet.run, s.runs],
     [t.sheet.turned, s.turned], [t.movesMade, s.moves], [t.pointsScored, s.points],
   ].map(([name, n]) => [name, P.fmt(n)]).concat([[t.timePlayed, t.duration(Math.floor(s.time / 3600), Math.floor(s.time / 60) % 60)]]);
   const since = new Date(s.since * 864e5).toLocaleDateString(t.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -318,9 +318,9 @@ function statsPage() {
       ${row(t.winRate, (k) => (k.played ? t.percent(Math.round((k.won / k.played) * 100)) : null))}${row(t.bestScore, (k) => num(k.best))}
       ${row(t.fewestMoves, (k) => num(k.moves))}${row(t.fastestWin, (k) => (k.time === null ? null : P.clock(k.time)))}</tbody></table>
       <p>${t.statsNote(since)}</p></section>
-    <aside><section class="streaks"><h2 class="title">${t.streaks}</h2>${streak(t.winStreak, s.streak, s.bestStreak)}
-      ${streak(t.dailyStreak, P.currentStreak(S.player, today()), s.dailyBest)}<div class="fact"><span>${t.dailyWins}</span><b>${P.fmt(s.dailyWins)}</b></div></section>
-      <section class="earn"><h2 class="title">${t.along}</h2>${list.map(([name, n]) => `<div class="fact"><span>${name}</span><b>${n}</b></div>`).join('')}</section></aside></div>`;
+    <aside><section class="streaks"><h2 class="title">${t.streaks}</h2><div>${streak(t.winStreak, s.streak, s.bestStreak)}
+      ${streak(t.dailyStreak, P.currentStreak(S.player, today()), s.dailyBest)}</div></section>
+      <section class="earn"><h2 class="title">${t.along}</h2><div class="facts">${list.map(([name, n]) => `<div class="fact"><span>${name}</span><b>${n}</b></div>`).join('')}</div></section></aside></div>`;
 }
 
 const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage, stats: statsPage };

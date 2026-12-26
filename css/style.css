@@ -250,13 +250,16 @@ tbody tr:last-child > * { border-bottom: 0; }
 .stats tbody td:nth-child(2) { font: 800 22px/1.1 Besley, serif; color: var(--red); }
 .stats p { margin-top: auto; font-size: 15px; line-height: 1.45; color: var(--ink-label); }
 .stats aside { width: 400px; display: flex; flex-direction: column; gap: 20px; }
-.stats .earn { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; }
-.streak { margin-top: 12px; display: flex; align-items: center; gap: 18px; line-height: 1.4; color: var(--dim); }
+.stats .earn { flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+.streaks { padding: 20px 24px; border-radius: 12px; background: var(--rail); }
+.streaks > div { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; }
+.streak { display: flex; flex-direction: column; line-height: 1.4; color: var(--dim); }
+.streak + .streak { padding-left: 24px; border-left: 1px solid var(--line); }
+.streak .serif { margin-bottom: 8px; font-size: 52px; line-height: 1; color: var(--gold-soft); }
 .streak b { color: #FFF; font-size: 18px; }
-.streak .serif { min-width: 96px; font-size: 48px; line-height: 1; color: var(--gold-soft); }
+.facts { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .fact { display: flex; justify-content: space-between; gap: 12px; line-height: 1.3; }
 .fact b { color: var(--gold-soft); white-space: nowrap; }
-.streaks .fact { margin-top: 14px; }
 
 /* Portrait */
 .port h1 { font-size: 32px; }
@@ -268,9 +271,11 @@ tbody tr:last-child > * { border-bottom: 0; }
 .port .home-head .to-stats { padding: 0; }
 .port .to-stats svg { display: block; }
 .port .to-stats span { display: none; }
-.port .stats { flex-direction: column; gap: 28px; }
-.port .stats aside { flex: 1; width: auto; flex-direction: row; gap: 28px; }
-.port .stats aside > * { flex: 1 1 0; }
+.port .stats { flex-direction: column; }
+.port .stats { gap: 20px; }
+.port .stats tbody > * > * { padding: 14px 0; }
+.port .stats aside { flex: 1; width: auto; }
+.port .facts { display: grid; grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; gap: 0 48px; align-content: space-between; }
 .port .stats .sheet { flex: 0 0 auto; }
 .port .home-body { flex-direction: column; gap: 24px; }
 .port .modes { max-height: 480px; }
