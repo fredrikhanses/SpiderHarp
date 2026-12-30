@@ -12,7 +12,7 @@ const en = {
   // shared
   points: 'points', level: (n) => `Level ${n}`, home: 'Home', backHome: 'Back to home', language: 'Language',
   pointsPage: 'How points work', pointsLink: 'Points', collection: 'Collection',
-  dealSuits: (suits) => `Deal ${suits}`, playDaily: 'Play daily deal',
+  deal: 'Deal', dealSuits: (suits) => `Deal ${suits}`, playDaily: 'Play daily deal',
   goal: (need, level) => `of ${need} points to level ${level}`, goalTop: 'points at the top level',
   // home
   hints: 'hints', continueGame: 'Continue game', dailyPrefix: 'Daily deal, ', runsOf: (n) => `${n} of 8 runs`, pointCount: (n) => `${n} points`,
@@ -87,7 +87,7 @@ const sv = {
   suitCount: (n) => (n === 1 ? '1 färg' : `${n} färger`),
   points: 'poäng', level: (n) => `Nivå ${n}`, home: 'Hem', backHome: 'Tillbaka till startsidan', language: 'Språk',
   pointsPage: 'Så fungerar poängen', pointsLink: 'Poäng', collection: 'Samling',
-  dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
+  deal: 'Spela', dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
   goal: (need, level) => `av ${need} poäng till nivå ${level}`, goalTop: 'poäng på högsta nivån',
   hints: 'tips', continueGame: 'Fortsätt spelet', dailyPrefix: 'Dagens giv, ', runsOf: (n) => `${n} av 8 sviter`, pointCount: (n) => `${n} poäng`,
   startNew: 'Börja en ny giv', quick: 'Flytta med ett tryck', settings: 'Inställningar', showTime: 'Visa tid', aboutTime: 'Se en klocka överst på bordet medan du spelar.', aboutQuick: 'Tryck på ett kort så flyttas det till en plats där det passar.', opensAt: (n) => `Öppnas på nivå ${n}`,

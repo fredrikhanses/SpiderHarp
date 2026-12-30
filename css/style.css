@@ -49,15 +49,15 @@ h1 { font-size: 32px; }
 .continue { height: 104px; flex-shrink: 0; padding: 0 28px; border-radius: 12px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: space-between; line-height: 1.4; text-align: right; }
 .continue .serif { font-size: 30px; }
 .play h2 { font-size: 20px; font-weight: 600; }
-.modes { flex: 1 1 0; min-height: 0; max-height: 340px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.mode { border-radius: 12px; border: 2px solid rgba(255,255,255,.4); padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 16px; line-height: 1.3; }
+.modes { flex: 1 1 0; min-height: 0; max-height: 420px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mode { border-radius: 12px; border: 2px solid var(--paper); background: var(--paper); color: var(--ink); padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 16px; line-height: 1.3; }
 .mode b { font-size: 20px; }
 .mode .suits { display: flex; gap: 4px; height: 34px; align-items: center; }
-.mode[aria-pressed=true] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
-.mode[aria-disabled=true] { border-style: dashed; cursor: default; }
+.mode .btn { width: 100%; height: 64px; margin-top: auto; gap: 10px; font-size: 22px; }
+.mode > :first-child { margin-top: auto; }
+.mode[aria-disabled=true] { border: 2px dashed rgba(255,255,255,.4); background: none; color: inherit; cursor: default; }
+.mode[aria-disabled=true] > :last-child { margin-bottom: auto; }
 .mode[aria-disabled=true] .suits { opacity: .6; }
-.deal { flex-shrink: 0; align-self: center; min-width: 340px; height: 72px; margin-bottom: 6px; padding: 0 36px; gap: 14px; border-radius: 14px; font-size: 23px; box-shadow: 0 6px 0 #A67C22, 0 10px 18px rgba(0,0,0,.3); }
-.deal:active { transform: translateY(4px); box-shadow: 0 2px 0 #A67C22, 0 4px 8px rgba(0,0,0,.3); }
 .daily { width: 440px; padding: 24px 28px; border-radius: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .daily .date { display: flex; align-items: center; gap: 20px; color: var(--ink-soft); }
 .daily .date .serif { font-size: 88px; line-height: .9; color: var(--red); }
