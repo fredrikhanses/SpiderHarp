@@ -6,7 +6,9 @@
   --paper: #FDFDFA; --ink: #1A211E; --ink-soft: #3B4742; --ink-label: #4A5651; --rule: #D5DAD5;
   --cream: #F4F7F2; --gold: #E9BE55; --gold-soft: #F3D584; --gold-ring: #F0B93A;
   --red: #9A1F2E; --card-red: #B51F2F; --line: rgba(255,255,255,.38); --dim: rgba(255,255,255,.82);
+  --suit-s: var(--ink); --suit-h: var(--card-red); --suit-c: var(--ink); --suit-d: var(--card-red);
 }
+.four-colors { --suit-c: #0E7F3C; --suit-d: #1B5FCB; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--rail); }
 body { color: var(--cream); font: 500 17px/1.35 "Libre Franklin", system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -118,8 +120,6 @@ h1 { font-size: 32px; }
 .card.up .rear { display: none; }
 .card.flip .front { animation: flip .26s ease-out; }
 @keyframes flip { from { transform: scaleX(.05); } }
-.card.black { color: var(--ink); }
-.card.red { color: var(--card-red); }
 .card:not(.up) { cursor: default; }
 .card.lit .front, .card.sel .front { box-shadow: 0 0 0 4px var(--gold-ring), 0 0 0 5px rgba(8,28,21,.6); }
 .card.lit .front { background: #FFF3CB; }
@@ -278,6 +278,7 @@ tbody tr:last-child > * { border-bottom: 0; }
 .setting + .setting { border-top: 1px solid var(--line); }
 .setting b { display: block; margin-bottom: 4px; font-size: 20px; }
 .setting span span { font-size: 16px; line-height: 1.4; color: var(--dim); }
+.setting .sample { margin-left: auto; padding: 8px 12px; border-radius: 6px; background: var(--paper); display: flex; gap: 8px; }
 .setting i { flex-shrink: 0; position: relative; width: 56px; height: 32px; border-radius: 16px; border: 2px solid var(--line); background: var(--rail); }
 .setting i::after { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); transition: transform .15s; }
 .setting[aria-checked=true] i { background: var(--gold); border-color: var(--gold); }

@@ -1,7 +1,7 @@
 import * as E from './engine.js';
 import * as P from './progress.js';
 import { createTable } from './table.js';
-import { icon, suit, RANKS, cardName, isRed, levelFace } from './art.js';
+import { icon, suit, RANKS, cardName, suitColor, levelFace } from './art.js';
 import { backArt } from './backs.js';
 import { T, LANGUAGES, LANGUAGE_NAMES, setLanguage, deviceLanguage } from './i18n.js';
 
@@ -15,14 +15,14 @@ const dialog = document.getElementById('dialog');
 
 const S = {
   // saved (lang stays null until the player picks a language)
-  lang: null, quick: false, clock: false, stats: null,
+  lang: null, quick: false, clock: false, four: false, stats: null,
   player: P.newPlayer(), live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   plan: null, // the moves a hint is the first of, while the player follows them
   time: null, // seconds spent on this deal, null for deals started before this was kept
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'quick', 'clock', 'stats', 'time', 'plan', 'player', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'clock', 'four', 'stats', 'time', 'plan', 'player', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -182,6 +182,7 @@ const actions = {
   useBack: (i) => { if (S.player.level >= P.BACKS[i].level) set({ player: { ...S.player, back: +i } }); },
   quick: () => set({ quick: !S.quick }),
   clock: () => set({ clock: !S.clock }),
+  four: () => set({ four: !S.four }),
   lang: (lang) => { setLanguage(lang); set({ lang }); },
   end: () => finish(false, S.asking),
   keep: () => set(S.asking.reset ? { asking: null } : { asking: null, screen: 'table' }),
@@ -262,13 +263,13 @@ function dailyCard() {
 function resultPage() {
   const { result: r, player: p, next } = S, { t } = T;
   const upcoming = p.level < P.TOP_LEVEL && !r.gains.length
-    ? [{ text: t.next(P.rewardName(p.level + 1).toLowerCase(), p.level + 1), color: '#FDFDFA', badge: RANKS[P.levelRank(p.level + 1) - 1], red: isRed(P.LEVEL_SUITS[P.levelSuit(p.level + 1)]) }] : [];
+    ? [{ text: t.next(P.rewardName(p.level + 1).toLowerCase(), p.level + 1), color: '#FDFDFA', badge: RANKS[P.levelRank(p.level + 1) - 1], ink: suitColor(P.LEVEL_SUITS[P.levelSuit(p.level + 1)]) }] : [];
   // Several levels at once can earn more than fits; the rest wait in the collection.
   const more = r.gains.length > 4 ? r.gains.length - 3 : 0;
   const list = more ? [...r.gains.slice(-3), { text: t.moreGains(more), color: '#FDFDFA', badge: '+' + more }] : [...r.gains, ...upcoming];
   const gains = list.map((k) => {
     const use = k.use && (S.player[k.use] === k.index ? t.inUse : t.use);
-    return `<div class="gain"><i class="${k.round ? 'round' : ''}" style="background:${k.color}${k.red ? ';color:var(--card-red)' : ''}">${k.badge || ''}</i><span>${k.text}</span>
+    return `<div class="gain"><i class="${k.round ? 'round' : ''}" style="background:${k.color}${k.ink ? `;color:${k.ink}` : ''}">${k.badge || ''}</i><span>${k.text}</span>
       ${use ? btn(k.use === 'table' ? 'useTable' : 'useBack', '', use, k.index) : ''}</div>`;
   }).join('');
   return `<div class="result wrap"><section class="sheet"><div class="ending"><h1>${r.won ? t.won : t.ended}</h1>${r.time === null ? '' : `<span>${t.time} <b>${P.clock(r.time)}</b></span>`}</div>
@@ -343,9 +344,10 @@ function statsPage() {
 
 function settingsPage() {
   const { t } = T;
-  const setting = (act, name, about) => `<button class="setting" role="switch" data-act="${act}" data-arg="" aria-checked="${S[act]}" aria-label="${name}" aria-describedby="about-${act}">
-    <span><b>${name}</b><span id="about-${act}">${about}</span></span><i></i></button>`;
-  return `${pageHead(t.settings)}<div class="page wrap"><div class="settings">${setting('clock', t.showTime, t.aboutTime)}${setting('quick', t.quick, t.aboutQuick)}</div></div>`;
+  const setting = (act, name, about, extra = '') => `<button class="setting" role="switch" data-act="${act}" data-arg="" aria-checked="${S[act]}" aria-label="${name}" aria-describedby="about-${act}">
+    <span><b>${name}</b><span id="about-${act}">${about}</span></span>${extra}<i></i></button>`;
+  return `${pageHead(t.settings)}<div class="page wrap"><div class="settings">${setting('clock', t.showTime, t.aboutTime)}${setting('quick', t.quick, t.aboutQuick)}
+    ${setting('four', t.fourColors, t.aboutFour, `<span class="sample">${['s', 'h', 'c', 'd'].map((s) => suit(s, 30)).join('')}</span>`)}</div></div>`;
 }
 
 const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage, stats: statsPage, settings: settingsPage };
@@ -377,6 +379,7 @@ function render(anim) {
   css.setProperty('--felt', t.felt); css.setProperty('--rail', t.rail);
   css.setProperty('--back', b.color); css.setProperty('--back-art', backArt(b));
   document.querySelector('meta[name=theme-color]').content = t.rail;
+  document.documentElement.classList.toggle('four-colors', S.four);
 
   if (S.screen === 'table') {
     if (shown !== 'table') { table.mount(); lastMove = performance.now(); }

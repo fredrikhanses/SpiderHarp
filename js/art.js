@@ -25,18 +25,19 @@ const ICONS = {
   undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>',
 };
 
-export const isRed = (s) => s === 'h' || s === 'd';
+// The colors are in the style sheet, where a setting can change them.
+export const suitColor = (s) => `var(--suit-${s})`;
 export const cardName = (g, card) => T.t.card(rankOf(card), T.t.suits[suitOf(g, card)]);
 
 export const icon = (name, size, width = 2) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
-export const suit = (s, size, color = isRed(s) ? '#B51F2F' : '#1A211E') =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${color}" d="${SUIT_PATHS[s]}"/></svg>`;
+export const suit = (s, size, color = suitColor(s)) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path style="fill:${color}" d="${SUIT_PATHS[s]}"/></svg>`;
 
 // The playing card that stands for a level: its rank over its suit.
 export function levelFace(level, size) {
   const s = LEVEL_SUITS[levelSuit(level)];
-  return `<span style="color:${isRed(s) ? '#B51F2F' : '#1A211E'}">${RANKS[levelRank(level) - 1]}</span>${suit(s, size)}`;
+  return `<span style="color:${suitColor(s)}">${RANKS[levelRank(level) - 1]}</span>${suit(s, size)}`;
 }
 
 /* Pip positions as fractions of the card. */

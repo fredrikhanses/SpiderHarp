@@ -1,7 +1,7 @@
 // The card table. All 104 cards stay in the page and glide between places.
 import * as E from './engine.js';
 import { fmt } from './progress.js';
-import { cardFace, cardName, icon, isRed, levelFace, suit } from './art.js';
+import { cardFace, cardName, icon, levelFace, suit, suitColor } from './art.js';
 import { T } from './i18n.js';
 
 const TOP = 20;            // space above the columns
@@ -106,7 +106,7 @@ export function createTable({ screen, play }) {
     el.runs.innerHTML = Array.from({ length: 8 }, (_, i) => {
       if (!g.done[i]) return '<div class="run"></div>';
       const s = E.suitOf(g, g.done[i][0]);
-      return `<div class="run on serif" style="color:${isRed(s) ? 'var(--card-red)' : 'var(--ink)'}">K${suit(s, 20)}</div>`;
+      return `<div class="run on serif" style="color:${suitColor(s)}">K${suit(s, 20)}</div>`;
     }).join('');
     const rows = g.stock.length / 10;
     el.stock.setAttribute('aria-label', T.t.rowsLeft(rows));
@@ -168,8 +168,7 @@ export function createTable({ screen, play }) {
       for (const id of order) {
         cards[id].node.innerHTML = cardFace(g, id);
         cards[id].node.classList.remove('up', 'flip');
-        cards[id].node.classList.add(isRed(E.suitOf(g, id)) ? 'red' : 'black');
-        cards[id].node.classList.remove(isRed(E.suitOf(g, id)) ? 'black' : 'red');
+        cards[id].node.style.color = suitColor(E.suitOf(g, id));
         place(cards[id], { ...stockAt, z: 0, away: true, anim: false });
       }
       dealt = { suits: g.suits };
