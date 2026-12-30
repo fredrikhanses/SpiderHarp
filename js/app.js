@@ -312,7 +312,7 @@ function pointsPage() {
         [t.bonus.clean, t.how.clean, '+' + N.clean],
         [t.bonus.pair, t.how.pair(E.PAIR_MOVES), '+' + N.pair],
         [t.undo, t.how.undo, '\u2212' + N.undo],
-        [t.cheat, t.how.cheat(E.CHEAT_STEP), '\u2212' + E.CHEAT_STEP]])}</div>
+        [t.cheat, t.how.cheat, '\u2212' + E.CHEAT_COST]])}</div>
       <div><h2 class="title">${t.whenWinning}</h2>${table([
         [t.movesSaved, t.how.saved(E.PAR_MOVES), '+' + N.saved],
         [t.dailyStreak, t.how.streak, '+' + N.streak]])}</div></section>

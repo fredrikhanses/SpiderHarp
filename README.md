@@ -9,7 +9,7 @@ Spider solitaire for tablets, in landscape and portrait.
 - 52 levels, one for every card in the deck, that unlock harder deals, 16 tables, 20 card backs and extra hints
 - Statistics: wins, losses, streaks, records and more
 - Hints that explain themselves, earned by playing
-- Cheat whenever you like: pay points to move a card or run to any column. The price goes up each time in a deal
+- Cheat whenever you like: pay points to move a card or run to any column. Every cheat costs the same
 - A clock during the deal, switched on from the home screen, and the time on the score sheet
 - Drag, or tap a card and then a column. With one-tap moves switched on, a tapped card finds its own place. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row, `C` cheat
 - In English and Swedish, where it is called Spindelharpan. It follows the device's language until you pick one with the EN / SV switch on the home page

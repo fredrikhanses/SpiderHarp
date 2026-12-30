@@ -6,7 +6,7 @@
 export const POINTS = { turned: 5, empty: 25, run: 100, clean: 50, pair: 75, undo: 5, saved: 2, streak: 50 };
 export const PAR_MOVES = 150;
 export const PAIR_MOVES = 12;
-export const CHEAT_STEP = 200;  // the first cheat in a deal costs this, the second twice as much, and so on
+export const CHEAT_COST = 200;
 
 const SUITS = { 1: ['s'], 2: ['s', 'h'], 4: ['s', 'h', 'd', 'c'] };
 
@@ -131,13 +131,12 @@ export const isStuck = (g) => {
   const { moves, sure } = findPlan(g);
   return sure && !moves.length;
 };
-export const cheatCost = (g) => CHEAT_STEP * ((g.cheats || 0) + 1);
 // A cheat takes any cards that could be picked up to any other column.
 export const canCheat = (g, from, i, to) => from !== to && i >= head(g, from) && i < g.cols[from].length;
 
 export function cheat(g0, from, i, to) {
   const g = copy(g0);
-  g.fees = (g.fees || 0) + cheatCost(g);
+  g.fees = (g.fees || 0) + CHEAT_COST;
   g.cheats = (g.cheats || 0) + 1;
   g.undone = true;
   g.awards = ['cheat'];

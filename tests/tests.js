@@ -119,15 +119,15 @@ test('an empty column that leads nowhere is a dead end', () => {
   const g = game([[], ...Array(9).fill([H(3), S(7), S(7, 1), S(7, 2)])], { down: [0, ...Array(9).fill(1)] });
   eq([E.isStuck(g), E.findPlan(g)], [true, { moves: [], sure: true }]);
 });
-test('a cheat breaks the rank rule, costs more each time and can leave a debt', () => {
+test('a cheat breaks the rank rule, costs the same each time and can leave a debt', () => {
   const g = game([[H(3), S(7)], [H(2)], [H(12), S(5), S(4)]], { down: [1, 0, 1] });
   eq([E.legal(g, 0, 1, 1), E.canCheat(g, 0, 1, 1), E.canCheat(g, 0, 0, 1), E.canCheat(g, 0, 1, 0)], [false, true, false, false]);
   const a = E.cheat(g, 0, 1, 1);
-  eq([a.cols[1], a.down[0], a.awards, a.pts, a.undone, E.cheatCost(a)], [[H(2), S(7)], 0, ['cheat', 'turned'], -195, true, 400]);
+  eq([a.cols[1], a.down[0], a.awards, a.pts, a.undone], [[H(2), S(7)], 0, ['cheat', 'turned'], -195, true]);
   const b = E.cheat(a, 2, 1, 1);
-  eq([b.cols[1].length, b.pts, b.fees], [4, -590, 600]);
+  eq([b.cols[1].length, b.pts, b.fees], [4, -390, 400]);
   const back = E.undo(b, a);
-  eq([back.pts, back.cheats, back.fees], [-600, 2, 600], 'after an undo');
+  eq([back.pts, back.cheats, back.fees], [-400, 2, 400], 'after an undo');
 });
 test('games saved before cheats can cheat', () => {
   const { cheats, fees, ...old } = game([[S(7)], [H(2)]], { base: 300, pts: 300 });

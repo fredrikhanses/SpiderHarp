@@ -28,12 +28,12 @@ export function createTable({ screen, play }) {
       <div class="board"></div>
       <div class="notice" aria-live="polite"></div>
       <footer class="dock"><div class="left"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button>
-        <button class="btn line cheat" data-act="cheat"><span class="serif"></span>${T.t.cheat}</button></div><div class="runs" role="img"></div>
+        <button class="btn line cheat" data-act="cheat"><span class="serif">${fmt(-E.CHEAT_COST)}</span>${T.t.cheat}</button></div><div class="runs" role="img"></div>
         <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>${T.t.dealRow}</span></button>
         <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></footer>`;
     const q = (s) => screen.querySelector(s);
     el = {
-      board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'), fee: q('.cheat .serif'),
+      board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'),
       pts: q('.score .serif'), moves: q('.moves'), time: q('.time'), lvlCard: q('.lvl-card'), lvl: q('.lvl span'), lvlBar: q('.lvl i'), slots: [],
     };
     for (let c = 0; c < 10; c++) {
@@ -96,7 +96,6 @@ export function createTable({ screen, play }) {
     el.moves.textContent = g.moves;
     setTime(view.time);
     el.hints.textContent = g.hints;
-    el.fee.textContent = fmt(-E.cheatCost(g));
     el.cheat.setAttribute('aria-pressed', !!view.cheating);
     el.lvl.textContent = T.t.level(view.level);
     el.lvlBar.style.width = view.levelPct + '%';
@@ -117,7 +116,7 @@ export function createTable({ screen, play }) {
     if (won) el.notice.innerHTML = `<button class="btn gold" data-act="score">${T.t.seeScore}</button>`;
     else if (hint) el.notice.innerHTML = `<div class="hint"><span><b>${view.hintText}</b> ${T.t.why[hint.why]}</span><button data-act="doHint">${T.t.makeMove}</button></div>`;
     else if (view.cheating || view.stuck) {
-      const cost = fmt(E.cheatCost(g));
+      const cost = fmt(E.CHEAT_COST);
       el.notice.innerHTML = `<div class="hint"><span>${msg ? T.t.msg[msg] : view.cheating ? T.t.cheatHow(cost) : `<b>${T.t.stuck}</b> ${T.t.stuckHow}`}</span>
         <button data-act="cheat">${view.cheating ? T.t.cheatStop : T.t.cheatFor(cost)}</button></div>`;
     } else if (!msg && g.awards?.length) {
@@ -136,7 +135,7 @@ export function createTable({ screen, play }) {
   function awardChips(awards) {
     return [...new Set(awards)].map((kind, i) => {
       const n = awards.filter((a) => a === kind).length;
-      const points = kind === 'cheat' ? fmt(-E.CHEAT_STEP * view.game.cheats) : '+' + (E.POINTS[kind] || 1) * n;
+      const points = kind === 'cheat' ? fmt(-E.CHEAT_COST * n) : '+' + (E.POINTS[kind] || 1) * n;
       return `<div class="chip" style="animation-delay:${i * 60}ms"><span class="serif">${points}</span>${T.t.bonus[kind]}</div>`;
     }).join('');
   }
