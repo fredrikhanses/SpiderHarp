@@ -11,7 +11,7 @@ Spider solitaire for tablets, in landscape and portrait.
 - Hints that explain themselves, earned by playing
 - Cheat whenever you like: pay points to move a card or run to any column. Every cheat costs the same
 - A clock during the deal, switched on in the settings, and the time on the score sheet
-- Green clubs and blue diamonds, a setting that makes four suits easier to tell apart
+- Green clubs and yellow diamonds, a setting that makes four suits easier to tell apart
 - Drag, or tap a card and then a column. With one-tap moves switched on, a tapped card finds its own place. On a keyboard: arrow keys and Enter, `H` hint, `U` undo, `D` deal a row, `C` cheat
 - In English and Swedish, where it is called Spindelharpan. It follows the device's language until you pick one with the EN / SV switch on the home page
 - Progress and the current game are saved on the device. Add it to the home screen to play full screen and offline

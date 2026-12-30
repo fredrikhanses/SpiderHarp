@@ -8,7 +8,7 @@
   --red: #9A1F2E; --card-red: #B51F2F; --line: rgba(255,255,255,.38); --dim: rgba(255,255,255,.82);
   --suit-s: var(--ink); --suit-h: var(--card-red); --suit-c: var(--ink); --suit-d: var(--card-red);
 }
-.four-colors { --suit-c: #0E7F3C; --suit-d: #1B5FCB; }
+.four-colors { --suit-c: #0E7F3C; --suit-d: #C98500; }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--rail); }
 body { color: var(--cream); font: 500 17px/1.35 "Libre Franklin", system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
