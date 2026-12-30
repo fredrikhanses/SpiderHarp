@@ -16,13 +16,13 @@ const dialog = document.getElementById('dialog');
 const S = {
   // saved (lang stays null until the player picks a language)
   lang: null, quick: false, clock: false, four: false, stats: null,
-  player: P.newPlayer(), live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
+  player: P.newPlayer(), pick: 1, live: false, game: null, past: [], mode: { suits: 1, daily: false }, hint: null, hintPaid: false,
   plan: null, // the moves a hint is the first of, while the player follows them
   time: null, // seconds spent on this deal, null for deals started before this was kept
   // this visit only
   screen: 'home', suit: null, sel: null, cheat: false, msg: '', asking: null, result: null, next: null,
 };
-const SAVED = ['lang', 'quick', 'clock', 'four', 'stats', 'time', 'plan', 'player', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
+const SAVED = ['lang', 'quick', 'clock', 'four', 'stats', 'time', 'plan', 'player', 'pick', 'live', 'game', 'past', 'mode', 'hint', 'hintPaid'];
 
 function load() {
   try {
@@ -175,7 +175,8 @@ const actions = {
   settings: () => set({ screen: 'settings' }),
   collection: () => set({ screen: 'collection', suit: null }),
   suit: (i) => set({ suit: +i }),
-  deal: (n) => { if (S.player.level >= P.SUIT_LEVEL[n]) ask(mode(+n)); },
+  pick: (n) => { if (S.player.level >= P.SUIT_LEVEL[n]) set({ pick: +n }); },
+  deal: () => ask(mode(S.pick)),
   daily: () => (dailyLive() ? set({ screen: 'table' }) : ask({ daily: true })),
   newDeal: () => ask(mode(S.mode.suits)),
   useTable: (i) => { if (S.player.level >= P.TABLES[i].level) set({ player: { ...S.player, table: +i } }); },
@@ -218,10 +219,10 @@ const MODES = [[1, 's'], [2, 'sh'], [4, 'shdc']];
 function homePage() {
   const { player: p, live, game: g } = S, { t } = T;
   const modes = MODES.map(([n, suits]) => {
-    const lock = p.level < P.SUIT_LEVEL[n];
-    return `<button class="mode" data-act="deal" data-arg="${n}" aria-disabled="${lock}">
-      <span class="suits">${[...suits].map((s) => suit(s, n === 4 ? 26 : 34, lock ? '#FDFDFA' : undefined)).join('')}</span>
-      <b>${P.suitsText(n)}</b><span>${lock ? t.opensAt(P.SUIT_LEVEL[n]) : t.modeNotes[n]}</span>${lock ? '' : `<span class="btn gold">${icon('play', 22)}${t.deal}</span>`}</button>`;
+    const lock = p.level < P.SUIT_LEVEL[n], on = S.pick === n;
+    return `<button class="mode" data-act="pick" data-arg="${n}" aria-pressed="${on}" aria-disabled="${lock}">
+      <span class="suits">${[...suits].map((s) => suit(s, n === 4 ? 28 : 34)).join('')}</span>
+      <b>${P.suitsText(n)}</b>${lock ? `<span>${t.opensAt(P.SUIT_LEVEL[n])}</span>` : ''}${on ? `<i>${icon('check', 18, 3)}</i>` : ''}</button>`;
   }).join('');
   const levels = RANKS.map((r, i) => {
     const level = shownSuit() * 13 + i + 1, near = level === p.level || level === p.level + 1;
@@ -238,7 +239,8 @@ function homePage() {
       <span><b>${P.fmt(p.xp)}</b> ${levelGoal()}</span></div><ol class="levels" style="margin:0;padding:0">${levels}</ol></div></section>
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
-      <h2>${t.startNew}</h2><div class="modes">${modes}</div></section>
+      <div class="new-deal"><h2 class="title">${t.startNew}</h2><div class="modes">${modes}</div>
+        <div class="go"><p>${t.modeNotes[S.pick]}</p>${btn('deal', 'btn gold', icon('play', 22) + t.dealSuits(P.suitsText(S.pick)))}</div></div></section>
       ${dailyCard()}</div>`;
 }
 

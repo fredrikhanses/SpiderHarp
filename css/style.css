@@ -15,7 +15,7 @@ body { color: var(--cream); font: 500 17px/1.35 "Libre Franklin", system-ui, san
 h1, h2, p, ul { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; border: 0; padding: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 3px solid #FFF; outline-offset: 2px; }
-.sheet button:focus-visible, .daily button:focus-visible, .modal button:focus-visible { outline-color: var(--ink); }
+.sheet button:focus-visible, .daily button:focus-visible, .new-deal button:focus-visible, .modal button:focus-visible { outline-color: var(--ink); }
 svg { display: block; flex-shrink: 0; }
 
 /* The stage is drawn at design size and scaled to fill the window. */
@@ -50,16 +50,19 @@ h1 { font-size: 32px; }
 .play { flex: 1 1 0; display: flex; flex-direction: column; gap: 20px; }
 .continue { height: 104px; flex-shrink: 0; padding: 0 28px; border-radius: 12px; background: var(--gold); color: var(--ink); display: flex; align-items: center; justify-content: space-between; line-height: 1.4; text-align: right; }
 .continue .serif { font-size: 30px; }
-.play h2 { font-size: 20px; font-weight: 600; }
-.modes { flex: 1 1 0; min-height: 0; max-height: 420px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.mode { border-radius: 12px; border: 2px solid var(--paper); background: var(--paper); color: var(--ink); padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 16px; line-height: 1.3; }
+.new-deal { flex: 1 1 0; min-height: 0; padding: 24px 28px; border-radius: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.new-deal h2 { font-size: 28px; }
+.modes { flex: 1 1 0; min-height: 0; max-height: 260px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mode { position: relative; padding: 8px; border-radius: 10px; border: 2px solid var(--rule); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 15px; line-height: 1.3; }
 .mode b { font-size: 20px; }
 .mode .suits { display: flex; gap: 4px; height: 34px; align-items: center; }
-.mode .btn { width: 100%; height: 64px; margin-top: auto; gap: 10px; font-size: 22px; }
-.mode > :first-child { margin-top: auto; }
-.mode[aria-disabled=true] { border: 2px dashed rgba(255,255,255,.4); background: none; color: inherit; cursor: default; }
-.mode[aria-disabled=true] > :last-child { margin-bottom: auto; }
-.mode[aria-disabled=true] .suits { opacity: .6; }
+.mode i { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #FFF; display: flex; align-items: center; justify-content: center; }
+.mode[aria-pressed=true] { border: 3px solid var(--gold-ring); background: #FFF3CB; }
+.mode[aria-disabled=true] { border-style: dashed; border-color: #8B9691; color: var(--ink-label); cursor: default; }
+.mode[aria-disabled=true] .suits { opacity: .45; }
+.go { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.go p { line-height: 1.45; font-weight: 400; }
+.go .btn { flex-shrink: 0; min-width: 260px; gap: 12px; font-size: 20px; }
 .daily { width: 440px; padding: 24px 28px; border-radius: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .daily .date { display: flex; align-items: center; gap: 20px; color: var(--ink-soft); }
 .daily .date .serif { font-size: 88px; line-height: .9; color: var(--red); }
@@ -302,7 +305,6 @@ tbody tr:last-child > * { border-bottom: 0; }
 .port .facts { display: grid; grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; gap: 0 48px; align-content: space-between; }
 .port .stats .sheet { flex: 0 0 auto; }
 .port .home-body { flex-direction: column; gap: 24px; }
-.port .modes { max-height: 480px; }
 .port .daily { width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
 .port .daily p { flex: 1 1 340px; }
 .port .daily .btn { width: 240px; }
