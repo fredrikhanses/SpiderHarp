@@ -71,7 +71,7 @@ const en = {
   whilePlaying: 'While you play', whenWinning: 'When you win', colBonus: 'Bonus', colHow: 'How you earn it', movesSaved: 'Moves saved',
   how: {
     turned: 'Uncover a face-down card.', empty: 'Clear a column for the first time.', run: 'Build king to ace in one suit.',
-    clean: 'Finish a run with no undo or cheat since the last one.', pair: (n) => `Finish two runs within ${n} moves.`, undo: 'Take back a move.', cheat: (n) => `Break the rules once when you are stuck. Costs ${n} more each time.`,
+    clean: 'Finish a run with no undo or cheat since the last one.', pair: (n) => `Finish two runs within ${n} moves.`, undo: 'Take back a move.', cheat: (n) => `Move cards to any column. Costs ${n} more each time.`,
     saved: (n) => `For every move under ${n}.`, streak: 'For each day in a row, up to 7 days.',
   },
   harder: 'Harder deals pay more',
@@ -145,7 +145,7 @@ const sv = {
   whilePlaying: 'Medan du spelar', whenWinning: 'När du vinner', colBonus: 'Bonus', colHow: 'Så får du den', movesSaved: 'Sparade drag',
   how: {
     turned: 'Vänd upp ett dolt kort.', empty: 'Töm en kolumn för första gången.', run: 'Bygg från kung till ess i en färg.',
-    clean: 'Gör klar en svit utan att ha ångrat eller fuskat sedan den förra.', pair: (n) => `Gör klart två sviter inom ${n} drag.`, undo: 'Ta tillbaka ett drag.', cheat: (n) => `Bryt mot reglerna en gång när du har kört fast. Kostar ${n} mer för varje gång.`,
+    clean: 'Gör klar en svit utan att ha ångrat eller fuskat sedan den förra.', pair: (n) => `Gör klart två sviter inom ${n} drag.`, undo: 'Ta tillbaka ett drag.', cheat: (n) => `Flytta kort till valfri kolumn. Kostar ${n} mer för varje gång.`,
     saved: (n) => `För varje drag under ${n}.`, streak: 'För varje dag i rad, upp till 7 dagar.',
   },
   harder: 'Svårare givar ger mer',

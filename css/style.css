@@ -149,7 +149,12 @@ h1 { font-size: 32px; }
 .hint button { height: 44px; padding: 0 18px; border-radius: 6px; background: var(--rail); color: #FFF; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .dock { height: 108px; flex-shrink: 0; padding: 0 var(--pad); background: var(--rail); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .dock .btn { width: 148px; height: 72px; padding: 0; gap: 10px; }
+.dock .left { display: flex; gap: 10px; }
+.dock .left .btn { width: 100px; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1; }
 .dock .btn.line { font-weight: 600; }
+.cheat .serif { height: 24px; font-size: 20px; line-height: 24px; color: var(--gold-soft); }
+.cheat[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.cheat[aria-pressed=true] .serif { color: var(--red); }
 .dock .coin { min-width: 34px; height: 34px; background: var(--rail); color: var(--gold-soft); }
 .runs { display: flex; gap: 8px; }
 .run { width: 50px; height: 72px; border-radius: 5px; border: 2px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 22px; line-height: 1; }
@@ -294,9 +299,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .port .chip { padding: 0 10px; font-size: 15px; }
 .port .chip .serif { font-size: 20px; }
 .port .notice { gap: 8px; }
-.port .dock .btn { width: 116px; }
-.port .runs { gap: 5px; }
-.port .run { width: 34px; }
+.port .dock .btn { width: 112px; }
+.port .dock .left { gap: 6px; }
+.port .dock .left .btn { width: 76px; }
+.port .cheat .serif { font-size: 18px; }
+.port .runs { gap: 4px; }
+.port .run { width: 32px; }
 .port .index { font-size: 21px; }
 .port .index svg { width: 15px; height: 15px; }
 .port .court { font-size: 28px !important; }

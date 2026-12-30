@@ -84,8 +84,8 @@ const put = (c, i, to) => {
   const step = S.plan?.[0], follows = step && step.from === c && step.i === i && step.to === to;
   go((E.legal(S.game, c, i, to) ? E.move : E.cheat)(S.game, c, i, to), 'move', follows ? S.plan.slice(1) : null);
 };
-// The search for moves can give up early. Then cheating is only offered to someone who asked for a hint.
-const mayCheat = () => E.isStuck(S.game) || S.msg === 'noMove';
+// When to suggest cheating. The search for moves can give up early, so a hint that finds nothing counts too.
+const suggestCheat = () => E.isStuck(S.game) || S.msg === 'noMove';
 
 // Time runs while the table is on screen and the deal isn't won. Without a move it stops after five
 // minutes, for a tablet left on the table.
@@ -142,9 +142,9 @@ const play = {
     if (S.hint || E.isWon(g)) return;
     const plan = S.plan?.length ? S.plan : E.findPlan(g).moves, h = plan[0];
     if (!h) return set({ msg: 'noMove' });
-    if (S.hintPaid) return set({ hint: h, plan, sel: null, msg: '' });
+    if (S.hintPaid) return set({ hint: h, plan, sel: null, cheat: false, msg: '' });
     if (g.hints < 1) return set({ msg: 'noHints' });
-    set({ game: { ...g, hints: g.hints - 1, used: (g.used || 0) + 1 }, hint: h, plan, hintPaid: true, sel: null, msg: '' });
+    set({ game: { ...g, hints: g.hints - 1, used: (g.used || 0) + 1 }, hint: h, plan, hintPaid: true, sel: null, cheat: false, msg: '' });
   },
   doHint() { if (S.hint) showHint(S.hint); },
   undo() {
@@ -162,7 +162,7 @@ const play = {
   // Turns cheating on or off. It is paid for when the cards land.
   cheat() {
     if (S.cheat) return set({ cheat: false, sel: null, msg: '' });
-    if (mayCheat()) set({ cheat: true, msg: S.sel ? 'target' : '' });
+    if (!E.isWon(S.game)) set({ cheat: true, hint: null, msg: S.sel ? 'target' : '' });
   },
   cancel() { if (S.sel || S.hint || S.cheat) set({ sel: null, cheat: false, hint: null, msg: '' }); },
 };
@@ -375,7 +375,7 @@ function render(anim) {
     if (shown !== 'table') { table.mount(); lastMove = performance.now(); }
     table.update({
       game: S.game, sel: S.sel, hint: S.hint, hintText: S.hint && hintText(S.hint), msg: S.msg,
-      start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: mayCheat(),
+      start: S.quick ? 'startQuick' : 'start', cheating: S.cheat, stuck: suggestCheat(),
       level: p.level, levelPct: levelPct(), time: clockText(),
     }, anim || (shown === 'table' ? 'settle' : null));
   } else {

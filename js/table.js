@@ -27,12 +27,13 @@ export function createTable({ screen, play }) {
         <div class="right"><b class="time" role="timer" aria-label="${T.t.time}"></b><span><b class="moves"></b> ${T.t.moves}</span><button class="btn line small" data-act="newDeal">${T.t.newDeal}</button></div></header>
       <div class="board"></div>
       <div class="notice" aria-live="polite"></div>
-      <footer class="dock"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button><div class="runs" role="img"></div>
+      <footer class="dock"><div class="left"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button>
+        <button class="btn line cheat" data-act="cheat"><span class="serif"></span>${T.t.cheat}</button></div><div class="runs" role="img"></div>
         <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>${T.t.dealRow}</span></button>
         <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></footer>`;
     const q = (s) => screen.querySelector(s);
     el = {
-      board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'),
+      board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'), fee: q('.cheat .serif'),
       pts: q('.score .serif'), moves: q('.moves'), time: q('.time'), lvlCard: q('.lvl-card'), lvl: q('.lvl span'), lvlBar: q('.lvl i'), slots: [],
     };
     for (let c = 0; c < 10; c++) {
@@ -95,6 +96,8 @@ export function createTable({ screen, play }) {
     el.moves.textContent = g.moves;
     setTime(view.time);
     el.hints.textContent = g.hints;
+    el.fee.textContent = fmt(-E.cheatCost(g));
+    el.cheat.setAttribute('aria-pressed', !!view.cheating);
     el.lvl.textContent = T.t.level(view.level);
     el.lvlBar.style.width = view.levelPct + '%';
     el.lvlCard.innerHTML = levelFace(view.level, 16);
