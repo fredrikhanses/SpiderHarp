@@ -25,12 +25,12 @@ export function createTable({ screen, play }) {
         <div class="lvl-card serif"></div><div class="lvl"><span></span><div class="bar"><i></i></div></div></div>
         <div class="score"><span class="serif"></span>${T.t.points}</div>
         <div class="right"><b class="time" role="timer" aria-label="${T.t.time}"></b><span><b class="moves"></b> ${T.t.moves}</span><button class="btn line small" data-act="newDeal">${T.t.newDeal}</button></div></header>
-      <div class="board"></div>
-      <div class="notice" aria-live="polite"></div>
-      <footer class="dock"><div class="left"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button>
+      <div class="dock"><div class="left"><button class="btn line" data-act="undo">${icon('undo', 24)}${T.t.undo}</button>
         <button class="btn line cheat" data-act="cheat"><span class="serif">${fmt(-E.CHEAT_COST)}</span>${T.t.cheat}</button></div><div class="runs" role="img"></div>
         <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>${T.t.dealRow}</span></button>
-        <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></footer>`;
+        <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></div>
+      <div class="board"></div>
+      <div class="notice" aria-live="polite"></div>`;
     const q = (s) => screen.querySelector(s);
     el = {
       board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'),

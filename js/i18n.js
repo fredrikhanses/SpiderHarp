@@ -16,7 +16,7 @@ const en = {
   goal: (need, level) => `of ${need} points to level ${level}`, goalTop: 'points at the top level',
   // home
   hints: 'hints', continueGame: 'Continue game', dailyPrefix: 'Daily deal, ', runsOf: (n) => `${n} of 8 runs`, pointCount: (n) => `${n} points`,
-  startNew: 'Start a new deal', quick: 'One-tap moves', showTime: 'Show time', opensAt: (n) => `Opens at level ${n}`,
+  startNew: 'Start a new deal', quick: 'One-tap moves', settings: 'Settings', showTime: 'Show time', aboutTime: 'See a clock at the top of the table while you play.', aboutQuick: 'Tap a card and it moves to a place where it fits.', opensAt: (n) => `Opens at level ${n}`,
   modeNotes: { 1: 'Points as scored', 2: '1.5 times the points', 4: 'Double points' },
   daily: 'Daily deal', continueDaily: 'Continue daily deal',
   dailyDone: "Today's deal is won. Come back tomorrow to keep your streak going.",
@@ -90,7 +90,7 @@ const sv = {
   dealSuits: (suits) => `Spela med ${suits}`, playDaily: 'Spela dagens giv',
   goal: (need, level) => `av ${need} poäng till nivå ${level}`, goalTop: 'poäng på högsta nivån',
   hints: 'tips', continueGame: 'Fortsätt spelet', dailyPrefix: 'Dagens giv, ', runsOf: (n) => `${n} av 8 sviter`, pointCount: (n) => `${n} poäng`,
-  startNew: 'Börja en ny giv', quick: 'Flytta med ett tryck', showTime: 'Visa tid', opensAt: (n) => `Öppnas på nivå ${n}`,
+  startNew: 'Börja en ny giv', quick: 'Flytta med ett tryck', settings: 'Inställningar', showTime: 'Visa tid', aboutTime: 'Se en klocka överst på bordet medan du spelar.', aboutQuick: 'Tryck på ett kort så flyttas det till en plats där det passar.', opensAt: (n) => `Öppnas på nivå ${n}`,
   modeNotes: { 1: 'Vanliga poäng', 2: '1,5 gånger poängen', 4: 'Dubbla poäng' },
   daily: 'Dagens giv', continueDaily: 'Fortsätt dagens giv',
   dailyDone: 'Du har vunnit dagens giv. Kom tillbaka i morgon för att hålla sviten vid liv.',

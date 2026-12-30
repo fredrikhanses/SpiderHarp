@@ -172,6 +172,7 @@ const actions = {
   table: () => set({ screen: 'table' }),
   points: () => set({ screen: 'points' }),
   stats: () => set({ screen: 'stats' }),
+  settings: () => set({ screen: 'settings' }),
   collection: () => set({ screen: 'collection', suit: null }),
   suit: (i) => set({ suit: +i }),
   pick: (n) => { if (S.player.level >= P.SUIT_LEVEL[n]) set({ pick: +n }); },
@@ -199,7 +200,8 @@ const dailyLive = () => S.live && S.mode.daily && S.mode.day === today();
 /* ---------- pages ---------- */
 
 const btn = (act, cls, label, arg = '') => `<button class="${cls}" data-act="${act}" data-arg="${arg}">${label}</button>`;
-const toggle = (act, label) => `<button class="switch" role="switch" data-act="${act}" data-arg="" aria-checked="${S[act]}">${label}<i></i></button>`;
+// Shows its icon in portrait, where the word doesn't fit.
+const compact = (act, art, label) => `<button class="btn line small compact" data-act="${act}" data-arg="" aria-label="${label}">${icon(art, 24)}<span>${label}</span></button>`;
 const pageHead = (title, extra = '') => `<header class="page-head"><button class="square" data-act="home" aria-label="${T.t.backHome}">${icon('back', 22)}</button><h1>${title}</h1>${extra}</header>`;
 const levelPct = () => (S.player.level >= P.TOP_LEVEL ? 100 : Math.min(100, Math.round((S.player.xp / P.need(S.player.level)) * 100)));
 const levelGoal = () => (S.player.level >= P.TOP_LEVEL ? T.t.goalTop : T.t.goal(P.fmt(P.need(S.player.level)), S.player.level + 1));
@@ -231,14 +233,14 @@ function homePage() {
       <span class="langs" role="group" aria-label="${t.language}">${langs}</span>
       <span class="count"><span class="coin">${live ? g.hints : p.bank}</span>${t.hints}</span>
       ${btn('points', 'btn line small', t.pointsLink)}
-      <button class="btn line small to-stats" data-act="stats" aria-label="${t.stats}">${icon('chart', 24)}<span>${t.stats}</span></button>${btn('collection', 'btn line small', t.collection)}</nav></header>
+      ${compact('stats', 'chart', t.stats)}${btn('collection', 'btn line small', t.collection)}${compact('settings', 'cog', t.settings)}</nav></header>
+    <section class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(P.levelRank(p.level), t.suits[P.LEVEL_SUITS[P.levelSuit(p.level)]])}</span>${suitTabs()}
+      <span><b>${P.fmt(p.xp)}</b> ${levelGoal()}</span></div><ol class="levels" style="margin:0;padding:0">${levels}</ol></div></section>
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
-      <div class="start"><h2>${t.startNew}</h2><div>${toggle('clock', t.showTime)}${toggle('quick', t.quick)}</div></div><div class="modes">${modes}</div>
+      <h2>${t.startNew}</h2><div class="modes">${modes}</div>
       ${btn('deal', 'btn gold deal', t.dealSuits(P.suitsText(S.pick)))}</section>
-      ${dailyCard()}</div>
-    <footer class="track"><div class="wrap"><div class="line"><span><b>${t.level(p.level)}</b>, ${t.levelCard(P.levelRank(p.level), t.suits[P.LEVEL_SUITS[P.levelSuit(p.level)]])}</span>${suitTabs()}
-      <span><b>${P.fmt(p.xp)}</b> ${levelGoal()}</span></div><ol class="levels" style="margin:0;padding:0">${levels}</ol></div></footer>`;
+      ${dailyCard()}</div>`;
 }
 
 function dailyCard() {
@@ -341,7 +343,14 @@ function statsPage() {
       <section class="earn"><h2 class="title">${t.along}</h2><div class="facts">${list.map(([name, n]) => `<div class="fact"><span>${name}</span><b>${n}</b></div>`).join('')}</div></section></aside></div>`;
 }
 
-const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage, stats: statsPage };
+function settingsPage() {
+  const { t } = T;
+  const setting = (act, name, about) => `<button class="setting" role="switch" data-act="${act}" data-arg="" aria-checked="${S[act]}" aria-label="${name}" aria-describedby="about-${act}">
+    <span><b>${name}</b><span id="about-${act}">${about}</span></span><i></i></button>`;
+  return `${pageHead(t.settings)}<div class="page wrap"><div class="settings">${setting('clock', t.showTime, t.aboutTime)}${setting('quick', t.quick, t.aboutQuick)}</div></div>`;
+}
+
+const PAGES = { home: homePage, result: resultPage, collection: collectionPage, points: pointsPage, stats: statsPage, settings: settingsPage };
 
 /* ---------- drawing ---------- */
 
