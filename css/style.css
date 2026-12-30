@@ -61,7 +61,8 @@ h1 { font-size: 32px; }
 .mode[aria-disabled=true] { border-style: dashed; border-color: #8B9691; color: var(--ink-label); cursor: default; }
 .mode[aria-disabled=true] .suits { opacity: .45; }
 .go { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.go p { line-height: 1.45; font-weight: 400; }
+.go p { color: var(--ink-soft); }
+.go b { margin-right: 4px; font-size: 34px; color: var(--red); }
 .go .btn { flex-shrink: 0; min-width: 260px; gap: 12px; font-size: 20px; }
 .daily { width: 440px; padding: 24px 28px; border-radius: 12px; background: var(--paper); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
 .daily .date { display: flex; align-items: center; gap: 20px; color: var(--ink-soft); }

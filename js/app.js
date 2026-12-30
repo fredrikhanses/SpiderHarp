@@ -240,7 +240,7 @@ function homePage() {
     <div class="home-body wrap"><section class="play">
       ${live ? `<button class="continue" data-act="table"><span class="serif">${t.continueGame}</span><span>${S.mode.daily ? t.dailyPrefix : ''}${P.suitsText(S.mode.suits)}, ${t.runsOf(g.done.length)}<br>${t.pointCount(P.fmt(g.pts))}</span></button>` : ''}
       <div class="new-deal"><h2 class="title">${t.startNew}</h2><div class="modes">${modes}</div>
-        <div class="go"><p>${t.modeNotes[S.pick]}</p>${btn('deal', 'btn gold', icon('play', 22) + t.dealSuits(P.suitsText(S.pick)))}</div></div></section>
+        <div class="go"><p><b class="serif">\u00d7 ${P.fmt(P.MULTIPLIER[S.pick])}</b> ${t.points}</p>${btn('deal', 'btn gold', icon('play', 22) + t.dealSuits(P.suitsText(S.pick)))}</div></div></section>
       ${dailyCard()}</div>`;
 }
 
