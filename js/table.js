@@ -30,10 +30,11 @@ export function createTable({ screen, play }) {
         <div class="right"><button class="stock" data-act="row"><span class="pile"></span><span>${T.t.dealRow}</span></button>
         <button class="btn gold" data-act="hint">${T.t.hint}<span class="coin"></span></button></div></div>
       <div class="board"></div>
-      <div class="notice" aria-live="polite"></div>`;
+      <div class="notice" aria-live="polite"></div>
+      <div class="win" aria-live="polite"></div>`;
     const q = (s) => screen.querySelector(s);
     el = {
-      board: q('.board'), notice: q('.notice'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'),
+      board: q('.board'), notice: q('.notice'), win: q('.win'), runs: q('.runs'), stock: q('.stock'), pile: q('.pile'), hints: q('.dock .coin'), cheat: q('.cheat'),
       pts: q('.score .serif'), moves: q('.moves'), time: q('.time'), lvlCard: q('.lvl-card'), lvl: q('.lvl span'), lvlBar: q('.lvl i'), slots: [],
     };
     for (let c = 0; c < 10; c++) {
@@ -113,7 +114,10 @@ export function createTable({ screen, play }) {
     el.pile.style.width = RUN_CARD + Math.max(0, rows - 1) * 9 + 'px';
     el.pile.innerHTML = Array.from({ length: rows }, (_, i) => `<i class="backdrop" style="left:${i * 9}px"></i>`).join('');
 
-    if (won) el.notice.innerHTML = `<button class="btn gold" data-act="score">${T.t.seeScore}</button>`;
+    // Drawn once, so it doesn't pop up again on every update.
+    if (won !== !!el.win.firstChild) el.win.innerHTML = won ? `<h2 class="serif">${T.t.youWon}</h2><button class="btn gold" data-act="score">${T.t.seeScore}</button>` : '';
+
+    if (won) el.notice.textContent = '';
     else if (hint) el.notice.innerHTML = `<div class="hint"><span><b>${view.hintText}</b> ${T.t.why[hint.why]}</span><button data-act="doHint">${T.t.makeMove}</button></div>`;
     else if (view.cheating || view.stuck) {
       const cost = fmt(E.CHEAT_COST);
